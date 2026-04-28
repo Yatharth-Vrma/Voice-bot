@@ -1,0 +1,40 @@
+services:
+  web:
+    build: .
+    container_name: voice-agent-web
+    # Host networking so 'localhost' inside Django refers to the EC2 host.
+    # This aligns with settings that point to 127.0.0.1 for DB/Redis.
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      - PORT=8000
+      - PYTHONUNBUFFERED=1
+      - TZ=Asia/Kolkata
+      - DAPHNE_ACCESS_LOG=-
+      - DAPHNE_SUPPRESS_ACCESS_PATH=/api/pubsub/dashboard/live/
+    volumes:
+      # Make the host .env file available at /app/.env for django-environ
+      - ./.env:/app/.env:ro
+      - ./sheet:/app/sheet
+      - ./templates:/app/templates
+      - ./app:/app/app
+      - ./prompts:/app/prompts
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    container_name: voice-agent-scheduler
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=Asia/Kolkata
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./sheet:/app/sheet
+      - ./templates:/app/templates
+      - ./prompts:/app/prompts
+    command: python manage.py runscheduler
+    restart: unless-stopped

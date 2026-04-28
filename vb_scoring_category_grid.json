@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "source_csv": "VB Scoring Category Grid (1).csv",
+  "items": [
+    {
+      "category_title": "Conversation Quality & Human Likeness",
+      "subcategory_title": "Greeting & Context Setting",
+      "description": "Evaluates whether the opening is clear, polite, and purpose-driven, setting the right context for the conversation",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "conversation_quality_and_human_likeness",
+      "subcategory_slug": "greeting_and_context_setting"
+    },
+    {
+      "category_title": "Conversation Quality & Human Likeness",
+      "subcategory_title": "Conversational Flow",
+      "description": "Assesses how natural the dialogue feels without sounding robotic or scripted",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "conversation_quality_and_human_likeness",
+      "subcategory_slug": "conversational_flow"
+    },
+    {
+      "category_title": "Conversation Quality & Human Likeness",
+      "subcategory_title": "Pause & Turn Taking",
+      "description": "Measures whether the bot waits appropriately and does not interrupt the user",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "conversation_quality_and_human_likeness",
+      "subcategory_slug": "pause_and_turn_taking"
+    },
+    {
+      "category_title": "Conversation Quality & Human Likeness",
+      "subcategory_title": "Tone Adaptation",
+      "description": "Evaluates the ability to adapt tone based on user emotion, such as calmness or empathy",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "conversation_quality_and_human_likeness",
+      "subcategory_slug": "tone_adaptation"
+    },
+    {
+      "category_title": "Conversation Quality & Human Likeness",
+      "subcategory_title": "Call Closure",
+      "description": "Assesses clarity of next steps and politeness while ending the conversation",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "conversation_quality_and_human_likeness",
+      "subcategory_slug": "call_closure"
+    },
+    {
+      "category_title": "Intent Understanding & Accuracy",
+      "subcategory_title": "Intent Detection",
+      "description": "Measures how accurately the bot identifies the user\u2019s primary goal or request",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "intent_understanding_and_accuracy",
+      "subcategory_slug": "intent_detection"
+    },
+    {
+      "category_title": "Intent Understanding & Accuracy",
+      "subcategory_title": "Entity & Slot Capture",
+      "description": "Evaluates correct capture of names, numbers, dates, locations, and key details",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "intent_understanding_and_accuracy",
+      "subcategory_slug": "entity_and_slot_capture"
+    },
+    {
+      "category_title": "Intent Understanding & Accuracy",
+      "subcategory_title": "Clarification Logic",
+      "description": "Assesses whether the bot asks relevant follow-up questions when intent is unclear",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "intent_understanding_and_accuracy",
+      "subcategory_slug": "clarification_logic"
+    },
+    {
+      "category_title": "Intent Understanding & Accuracy",
+      "subcategory_title": "Multilingual & Accent Handling",
+      "description": "Measures effectiveness across different accents, languages, and speech styles",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "intent_understanding_and_accuracy",
+      "subcategory_slug": "multilingual_and_accent_handling"
+    },
+    {
+      "category_title": "Intent Understanding & Accuracy",
+      "subcategory_title": "Noise Robustness",
+      "description": "Evaluates performance in real-world audio conditions with background noise",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "intent_understanding_and_accuracy",
+      "subcategory_slug": "noise_robustness"
+    },
+    {
+      "category_title": "Task Completion & Resolution",
+      "subcategory_title": "End to End Completion",
+      "description": "Measures whether the entire user journey is completed successfully",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "task_completion_and_resolution",
+      "subcategory_slug": "end_to_end_completion"
+    },
+    {
+      "category_title": "Task Completion & Resolution",
+      "subcategory_title": "First Call Resolution",
+      "description": "Assesses whether the task is resolved without requiring a repeat call",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "task_completion_and_resolution",
+      "subcategory_slug": "first_call_resolution"
+    },
+    {
+      "category_title": "Task Completion & Resolution",
+      "subcategory_title": "Drop off Prevention",
+      "description": "Evaluates how well the system minimizes mid-call exits or abandonments",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "task_completion_and_resolution",
+      "subcategory_slug": "drop_off_prevention"
+    },
+    {
+      "category_title": "Task Completion & Resolution",
+      "subcategory_title": "Escalation Accuracy",
+      "description": "Measures whether escalations to humans happen only when genuinely required",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "task_completion_and_resolution",
+      "subcategory_slug": "escalation_accuracy"
+    },
+    {
+      "category_title": "Task Completion & Resolution",
+      "subcategory_title": "Retry Handling",
+      "description": "Assesses graceful recovery from errors or failed attempts",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "task_completion_and_resolution",
+      "subcategory_slug": "retry_handling"
+    },
+    {
+      "category_title": "User Experience & Satisfaction",
+      "subcategory_title": "Call Duration Balance",
+      "description": "Evaluates whether calls are efficient without being rushed or overly long",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "user_experience_and_satisfaction",
+      "subcategory_slug": "call_duration_balance"
+    },
+    {
+      "category_title": "User Experience & Satisfaction",
+      "subcategory_title": "Repeat Question Avoidance",
+      "description": "Measures avoidance of repetitive questions that cause user frustration",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "user_experience_and_satisfaction",
+      "subcategory_slug": "repeat_question_avoidance"
+    },
+    {
+      "category_title": "User Experience & Satisfaction",
+      "subcategory_title": "Sentiment Score",
+      "description": "Assesses overall emotional tone as positive or neutral by the end of the call",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "user_experience_and_satisfaction",
+      "subcategory_slug": "sentiment_score"
+    },
+    {
+      "category_title": "User Experience & Satisfaction",
+      "subcategory_title": "Willingness to Continue",
+      "description": "Evaluates likelihood of the user staying engaged rather than hanging up",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "user_experience_and_satisfaction",
+      "subcategory_slug": "willingness_to_continue"
+    },
+    {
+      "category_title": "User Experience & Satisfaction",
+      "subcategory_title": "Feedback & CSAT",
+      "description": "Measures direct or inferred customer satisfaction after the interaction",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "user_experience_and_satisfaction",
+      "subcategory_slug": "feedback_and_csat"
+    },
+    {
+      "category_title": "Post Call Actions & Automation",
+      "subcategory_title": "WhatsApp Trigger",
+      "description": "Evaluates whether WhatsApp messages are sent correctly post-call",
+      "max_score": 3.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "post_call_actions_and_automation",
+      "subcategory_slug": "whatsapp_trigger"
+    },
+    {
+      "category_title": "Post Call Actions & Automation",
+      "subcategory_title": "Email Trigger",
+      "description": "Measures accuracy of email content and recipient delivery",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "post_call_actions_and_automation",
+      "subcategory_slug": "email_trigger"
+    },
+    {
+      "category_title": "Post Call Actions & Automation",
+      "subcategory_title": "CRM Writeback",
+      "description": "Assesses whether conversation data is correctly saved in CRM systems",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "post_call_actions_and_automation",
+      "subcategory_slug": "crm_writeback"
+    },
+    {
+      "category_title": "Post Call Actions & Automation",
+      "subcategory_title": "Ticket & Case Creation",
+      "description": "Evaluates correct creation and routing of support tickets or cases",
+      "max_score": 5.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "post_call_actions_and_automation",
+      "subcategory_slug": "ticket_and_case_creation"
+    },
+    {
+      "category_title": "Post Call Actions & Automation",
+      "subcategory_title": "SLA Assignment",
+      "description": "Measures timely assignment of follow-ups as per SLA rules",
+      "max_score": 4.0,
+      "winning_pitch_phrase": "",
+      "category_slug": "post_call_actions_and_automation",
+      "subcategory_slug": "sla_assignment"
+    }
+  ]
+}

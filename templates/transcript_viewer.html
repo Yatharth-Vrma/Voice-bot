@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Live Transcript</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background-color: #f5f5f5; }
+        h1 { font-size: 1.5rem; }
+        #status { margin-bottom: 1rem; font-weight: bold; }
+        #messages { list-style: none; padding: 0; }
+        #messages li { background: #fff; padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .speaker { font-weight: bold; margin-right: 0.5rem; }
+        .timestamp { color: #777; font-size: 0.85rem; margin-left: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Live Transcript for Call {{ call_id }}</h1>
+    <div id="status">Connecting...</div>
+    <ul id="messages"></ul>
+
+    <script>
+        const wsUrl = "{{ ws_url }}";
+        const statusEl = document.getElementById("status");
+        const listEl = document.getElementById("messages");
+
+        function addMessage(data) {
+            const li = document.createElement("li");
+            const speaker = document.createElement("span");
+            speaker.className = "speaker";
+            speaker.textContent = data.speaker_label || "Speaker";
+
+            const text = document.createElement("span");
+            text.textContent = data.text || "";
+
+            const ts = document.createElement("span");
+            ts.className = "timestamp";
+            const time = data.timestamp ? new Date(data.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString();
+            ts.textContent = `(${time})`;
+
+            li.appendChild(speaker);
+            li.appendChild(text);
+            li.appendChild(ts);
+            listEl.appendChild(li);
+            li.scrollIntoView({ behavior: "smooth", block: "end" });
+        }
+
+        function handleData(payload) {
+            if (payload.event === "transcription.final") {
+                addMessage(payload);
+            } else if (payload.event === "transcription.connected") {
+                statusEl.textContent = "Connected. Waiting for transcript...";
+            }
+        }
+
+        function connect() {
+            const socket = new WebSocket(wsUrl);
+            socket.onopen = () => {
+                statusEl.textContent = "Connected. Awaiting transcript...";
+            };
+            socket.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleData(data);
+                } catch (err) {
+                    console.error("Failed to parse message", err, event.data);
+                }
+            };
+            socket.onerror = (err) => {
+                console.error("WebSocket error", err);
+                statusEl.textContent = "WebSocket error. See console.";
+            };
+            socket.onclose = () => {
+                statusEl.textContent = "Disconnected. Retrying in 3s...";
+                setTimeout(connect, 3000);
+            };
+        }
+
+        connect();
+    </script>
+</body>
+</html>

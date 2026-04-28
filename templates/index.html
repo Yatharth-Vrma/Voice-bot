@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Call Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .chat-box {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="mb-4 text-center">Post Call Details</h2>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Phone Number</th>
+                        <th>Conversation ID</th>
+                        <th>Call Time</th>
+                        <th>S3 Key</th>
+                        <th>Transcript</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detail in post_call_details %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ detail.phone_number }}</td>
+                        <td>{{ detail.conversation_id }}</td>
+                        <td>{{ detail.call_time|date:"Y-m-d H:i:s" }}</td>
+                        <td>{{ detail.s3_key }}</td>
+                        <td>
+                            {% if detail.transcript %}
+                                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#transcriptModal{{ forloop.counter }}">
+                                    View Transcript
+                                </button>
+
+                                <!-- Transcript Modal -->
+                                <div class="modal fade" id="transcriptModal{{ forloop.counter }}" tabindex="-1" aria-labelledby="transcriptLabel{{ forloop.counter }}" aria-hidden="true">
+                                  <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                      <div class="modal-header">
+                                        <h5 class="modal-title" id="transcriptLabel{{ forloop.counter }}">Transcript</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                      </div>
+                                      <div class="modal-body">
+                                        <div class="chat-box">
+                                            {% for entry in detail.transcript %}
+                                                {% if entry.text %}
+                                                    <div class="mb-3">
+                                                        <div>
+                                                            <strong class="{% if entry.speaker == 'agent' %}text-primary{% else %}text-success{% endif %}">
+                                                                {{ entry.speaker|title }}
+                                                            </strong>
+                                                            <small class="text-muted ms-2">[{{ entry.start_time }}s]</small>
+                                                        </div>
+                                                        <div class="border rounded p-2 mt-1">
+                                                            {{ entry.text }}
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">No Transcript</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No call records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

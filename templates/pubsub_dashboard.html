@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Management Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+        :root {
+            --bg-primary: hsl(220, 15%, 7%);
+            --bg-elevated: hsl(220, 15%, 12%);
+            --bg-hover: hsl(220, 15%, 16%);
+            --border-subtle: hsl(220, 15%, 20%);
+            --border-focus: hsl(210, 100%, 58%);
+
+            --primary: hsl(210, 100%, 58%);
+            --success: hsl(142, 71%, 45%);
+            --warning: hsl(36, 100%, 50%);
+            --danger: hsl(0, 72%, 51%);
+            --info: hsl(199, 89%, 48%);
+
+            --text-primary: hsl(0, 0%, 98%);
+            --text-secondary: hsl(0, 0%, 70%);
+            --text-muted: hsl(0, 0%, 50%);
+
+            --bg-pending: hsla(48, 100%, 67%, 0.1);
+            --bg-processing: hsla(210, 100%, 58%, 0.12);
+            --bg-completed: hsla(142, 71%, 45%, 0.12);
+            --bg-failed: hsla(0, 72%, 51%, 0.12);
+
+            --status-pending: hsl(48, 100%, 67%);
+            --status-processing: hsl(210, 100%, 58%);
+            --status-completed: hsl(142, 71%, 45%);
+            --status-failed: hsl(0, 72%, 51%);
+
+            --font-sans: "Sora", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.5rem;
+            --space-6: 2rem;
+
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --shadow: 0 18px 38px hsla(220, 25%, 5%, 0.45);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: hsl(0, 0%, 98%);
+            --bg-elevated: hsl(0, 0%, 100%);
+            --bg-hover: hsl(210, 40%, 96%);
+            --border-subtle: hsl(220, 20%, 88%);
+            --text-primary: hsl(220, 15%, 15%);
+            --text-secondary: hsl(220, 10%, 45%);
+            --text-muted: hsl(220, 10%, 55%);
+            --shadow: 0 18px 38px hsla(220, 25%, 40%, 0.18);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            background:
+                radial-gradient(1000px circle at 12% 10%, hsla(199, 89%, 48%, 0.14), transparent 55%),
+                radial-gradient(900px circle at 90% 18%, hsla(142, 71%, 45%, 0.12), transparent 52%),
+                radial-gradient(900px circle at 65% 92%, hsla(36, 100%, 50%, 0.08), transparent 52%),
+                var(--bg-primary);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        .app {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: var(--space-5) var(--space-4);
+            border-right: 1px solid var(--border-subtle);
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, hsla(220, 15%, 12%, 0.7) 100%);
+        }
+
+        .brand {
+            display: flex;
+            gap: var(--space-3);
+            align-items: center;
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.18), transparent 60%);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.95), hsla(199, 89%, 48%, 0.75));
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 10px 22px hsla(210, 100%, 58%, 0.22);
+        }
+
+        .brand-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            margin-top: 2px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .nav {
+            margin-top: var(--space-5);
+            display: grid;
+            gap: var(--space-2);
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            text-decoration: none;
+            padding: 12px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            min-height: 44px;
+        }
+
+        .nav a:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .nav .active {
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.16), transparent 55%);
+            border-color: hsla(210, 100%, 58%, 0.32);
+            color: var(--text-primary);
+        }
+
+        .nav svg { width: 18px; height: 18px; flex: none; opacity: 0.9; }
+
+        .content {
+            padding: var(--space-5);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border: 1px solid var(--border-subtle);
+            background: hsla(220, 15%, 12%, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        [data-theme="light"] .topbar {
+            background: hsla(0, 0%, 100%, 0.85);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            flex: 1;
+            min-width: 0;
+        }
+
+        .page-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .search {
+            position: relative;
+            flex: 1;
+            max-width: 680px;
+            min-width: 220px;
+        }
+
+        .search input {
+            width: 100%;
+            height: 48px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 0 14px 0 44px;
+            outline: none;
+            font-family: var(--font-sans);
+            font-weight: 600;
+        }
+
+        [data-theme="light"] .search input { background: var(--bg-elevated); }
+
+        .search input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px hsla(210, 100%, 58%, 0.18);
+        }
+
+        .search svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            opacity: 0.75;
+            color: var(--text-secondary);
+        }
+
+        .topbar-right {
+            display: flex;
+            gap: var(--space-2);
+            align-items: center;
+            flex: none;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: hsla(220, 15%, 16%, 0.7);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            min-height: 44px;
+        }
+
+        [data-theme="light"] .chip { background: hsla(210, 40%, 96%, 0.85); }
+
+        .chip .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--success);
+            box-shadow: 0 0 0 0 hsla(142, 71%, 45%, 0.45);
+            animation: pulse 1.8s ease-out infinite;
+        }
+
+        .chip.offline .dot { background: var(--warning); animation: none; box-shadow: none; }
+        .chip.offline { color: var(--text-primary); }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 hsla(142, 71%, 45%, 0.5); }
+            70% { box-shadow: 0 0 0 10px hsla(142, 71%, 45%, 0); }
+            100% { box-shadow: 0 0 0 0 hsla(142, 71%, 45%, 0); }
+        }
+
+        .btn {
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            padding: 0 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+            min-width: 44px;
+        }
+
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px hsla(220, 25%, 5%, 0.25); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-primary { background: var(--success); border-color: var(--success); color: white; }
+        .btn-primary:hover { background: hsl(142, 71%, 40%); border-color: hsl(142, 71%, 40%); }
+
+        .btn-secondary { background: var(--bg-elevated); }
+
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: white; height: 44px; }
+        .btn-danger:hover { background: hsl(0, 72%, 46%); border-color: hsl(0, 72%, 46%); }
+
+        .btn-icon {
+            width: 48px;
+            padding: 0;
+        }
+
+        .btn svg { width: 18px; height: 18px; }
+
+        .grid {
+            margin-top: var(--space-5);
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--space-4);
+        }
+
+        .kpis {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(7, minmax(150px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .kpi {
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, hsla(220, 15%, 12%, 0.65) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            min-height: 116px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        [data-theme="light"] .kpi { background: var(--bg-elevated); }
+
+        .kpi::before {
+            content: "";
+            position: absolute;
+            inset: -40% -30% auto auto;
+            width: 200px;
+            height: 200px;
+            border-radius: 999px;
+            background: hsla(210, 100%, 58%, 0.12);
+            filter: blur(0.5px);
+            pointer-events: none;
+        }
+
+        .kpi .label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.76rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 800;
+        }
+
+        .kpi .label svg { width: 16px; height: 16px; opacity: 0.95; }
+
+        .kpi .value {
+            margin-top: 10px;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+        }
+
+        .kpi .meta {
+            margin-top: 8px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .panel {
+            grid-column: 1 / -1;
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, hsla(220, 15%, 12%, 0.72) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+            box-shadow: var(--shadow);
+        }
+
+        [data-theme="light"] .panel { background: var(--bg-elevated); }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-4);
+        }
+
+        .panel h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .panel p {
+            margin: 8px 0 0;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            max-width: 78ch;
+            font-size: 0.92rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1fr 1fr auto;
+            gap: var(--space-3);
+            align-items: end;
+        }
+
+        .controls .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .controls label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            width: 100%;
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-weight: 700;
+            padding: 0 12px;
+            outline: none;
+        }
+
+        [data-theme="light"] input, [data-theme="light"] select { background: var(--bg-elevated); }
+
+        input:focus, select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px hsla(210, 100%, 58%, 0.18);
+        }
+
+        select.multi-select {
+            height: auto;
+            min-height: 124px;
+            padding: 8px 10px;
+        }
+
+        .multi-checklist {
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            padding: 8px;
+            display: grid;
+            gap: 8px;
+            min-width: 180px;
+        }
+
+        .multi-checklist-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .link-btn {
+            border: 0;
+            background: transparent;
+            color: var(--primary);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .multi-checklist-options {
+            display: grid;
+            gap: 6px;
+            max-height: 130px;
+            overflow: auto;
+            padding-right: 2px;
+        }
+
+        .multi-check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .multi-check-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .controls .actions {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .seatbox {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+            margin-top: var(--space-4);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            background: hsla(220, 15%, 16%, 0.55);
+        }
+
+        [data-theme="light"] .seatbox { background: hsla(210, 40%, 96%, 0.8); }
+
+        .seatbox .seatlabel {
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .seats {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .seat {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            color: var(--text-secondary);
+        }
+
+        .seat.occ {
+            background: hsla(142, 71%, 45%, 0.16);
+            border-color: hsla(142, 71%, 45%, 0.45);
+            color: var(--text-primary);
+        }
+
+        .seat.empty {
+            background: hsla(220, 15%, 16%, 0.45);
+        }
+
+        .seatmeta {
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: var(--space-4);
+            padding: var(--space-3);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            background: hsla(220, 15%, 16%, 0.55);
+        }
+
+        [data-theme="light"] .toolbar { background: hsla(210, 40%, 96%, 0.8); }
+
+        .toolbar .left, .toolbar .right {
+            display: flex;
+            gap: var(--space-2);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .lead-download-form {
+            display: flex;
+            gap: var(--space-3);
+            align-items: flex-end;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.10), hsla(220, 15%, 16%, 0.55));
+        }
+
+        [data-theme="light"] .lead-download-form {
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.08), hsla(210, 40%, 96%, 0.9));
+        }
+
+        .lead-download-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            min-height: 44px;
+        }
+
+        .lead-download-head svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .lead-download-fields {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(145px, 1fr));
+            gap: var(--space-2);
+            align-items: end;
+        }
+
+        .lead-download-field {
+            display: grid;
+            gap: 6px;
+            min-width: 145px;
+        }
+
+        .lead-download-field span {
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .lead-download-form select {
+            min-width: 150px;
+            height: 44px;
+        }
+
+        .lead-download-form select.multi-select {
+            height: auto;
+            min-height: 124px;
+            padding: 8px 10px;
+        }
+
+        .lead-download-btn {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 1380px) {
+            .lead-download-fields {
+                grid-template-columns: repeat(2, minmax(145px, 1fr));
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .lead-download-form {
+                width: 100%;
+            }
+            .lead-download-fields {
+                width: 100%;
+                grid-template-columns: repeat(3, minmax(120px, 1fr));
+            }
+        }
+
+        @media (max-width: 820px) {
+            .lead-download-fields {
+                grid-template-columns: 1fr;
+            }
+            .lead-download-btn {
+                width: 100%;
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 900;
+            min-height: 44px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            white-space: nowrap;
+        }
+
+        .status-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+        .status-pending { color: var(--status-pending); background: var(--bg-pending); border-color: hsla(48, 100%, 67%, 0.28); }
+        .status-processing { color: var(--status-processing); background: var(--bg-processing); border-color: hsla(210, 100%, 58%, 0.28); }
+        .status-completed { color: var(--status-completed); background: var(--bg-completed); border-color: hsla(142, 71%, 45%, 0.28); }
+        .status-failed { color: var(--status-failed); background: var(--bg-failed); border-color: hsla(0, 72%, 51%, 0.28); }
+        .status-fetched { color: var(--primary); background: hsla(210, 100%, 58%, 0.12); border-color: hsla(210, 100%, 58%, 0.24); }
+
+        .table-wrap {
+            margin-top: var(--space-4);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: auto;
+            max-height: 640px;
+            background: var(--bg-elevated);
+        }
+
+        table {
+            width: 100%;
+            min-width: 1240px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        [data-theme="light"] th { background: hsl(210, 40%, 96%); }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            vertical-align: top;
+        }
+
+        tr:hover td { background: var(--bg-hover); }
+        tr.row-selected td { background: hsla(210, 100%, 58%, 0.10); }
+
+        .mono { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary); }
+        [data-theme="light"] .mono { color: var(--text-secondary); }
+
+        .summary { max-width: 620px; color: var(--text-secondary); line-height: 1.55; }
+
+        .check-col { width: 56px; min-width: 56px; }
+        .check { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+        .row-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            align-items: center;
+            min-width: 220px;
+        }
+
+        .row-service-select {
+            height: 44px;
+            border-radius: 12px;
+            min-width: 190px;
+            max-width: 220px;
+        }
+
+        .columns {
+            position: relative;
+        }
+
+        .pop {
+            position: absolute;
+            right: 0;
+            top: 54px;
+            width: 260px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: var(--space-3);
+            display: none;
+            z-index: 20;
+        }
+
+        .pop.open { display: block; }
+
+        .pop h4 {
+            margin: 0 0 var(--space-2);
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .pop .hint {
+            margin: 0 0 var(--space-3);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .pop .opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 10px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            min-height: 44px;
+        }
+
+        .pop .opt:hover { background: var(--bg-hover); border-color: var(--border-subtle); }
+        .pop .opt span { font-weight: 900; color: var(--text-secondary); }
+
+        .hidden-col { display: none !important; }
+
+        .bulkbar {
+            display: none;
+            margin-top: var(--space-4);
+            padding: var(--space-3);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            background: linear-gradient(135deg, hsla(210, 100%, 58%, 0.16), hsla(220, 15%, 16%, 0.55));
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+
+        .bulkbar.show { display: flex; }
+
+        .bulkbar .count {
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .bulkbar .actions {
+            display: flex;
+            gap: var(--space-2);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            padding: 18px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-weight: 800;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            place-items: center;
+            background: hsla(220, 25%, 5%, 0.55);
+            z-index: 100;
+            padding: var(--space-5);
+        }
+
+        .modal.open { display: grid; }
+
+        .modal-card {
+            width: min(560px, 96vw);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: var(--space-5);
+        }
+
+        .modal-card h3 { margin: 0; font-weight: 900; letter-spacing: -0.02em; }
+        .modal-card p { margin: 10px 0 0; color: var(--text-secondary); line-height: 1.55; }
+        .modal-actions { margin-top: var(--space-5); display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; }
+
+        @media (max-width: 1200px) {
+            .kpis { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+            .controls { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 980px) {
+            .app { grid-template-columns: 1fr; }
+            .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-105%); transition: transform 200ms ease; width: 280px; z-index: 60; }
+            .sidebar.open { transform: translateX(0); }
+            .content { padding: var(--space-4); }
+            .topbar { border-radius: 18px; }
+            .search { display: none; }
+            .kpis { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">VB</div>
+            <div>
+                <div class="brand-title">Voice Bot Ops</div>
+                <div class="brand-sub">Queue, seats, results</div>
+            </div>
+        </div>
+
+        <nav class="nav" aria-label="Dashboard navigation">
+            <a class="active" href="#dashboard">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5C4 7.9 6.9 5 10.5 5H13.5C17.1 5 20 7.9 20 11.5V12.5C20 16.1 17.1 19 13.5 19H10.5C6.9 19 4 16.1 4 12.5V11.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 12H16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Dashboard
+            </a>
+            <a href="#autocaller">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5V18.5L18.5 12L8 5.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                Auto-Caller
+            </a>
+            <a href="#leads">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M7 7H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 12H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 17H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Leads Queue
+            </a>
+            <a href="#results">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5H17.5V17.5H6.5V6.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 12.5L11 14.5L15 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Call Results
+            </a>
+            <a href="/api/pubsub/dashboard/api-console/">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 17.5H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                API Sending Page
+            </a>
+            <a href="/api/pubsub/iifl/">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L19 8v8l-7 4.5L5 16V8l7-4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                IIFL Campaign
+            </a>
+        </nav>
+    </aside>
+
+    <div class="content" id="dashboard">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn btn-icon btn-secondary" type="button" id="sidebar-toggle" aria-label="Open navigation">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 7H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 17H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <div class="page-title">Call Management Dashboard</div>
+                <div class="search">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M10.5 18C6.9 18 4 15.1 4 11.5C4 7.9 6.9 5 10.5 5C14.1 5 17 7.9 17 11.5C17 15.1 14.1 18 10.5 18Z" stroke="currentColor" stroke-width="1.8"/><path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <input id="global-search" type="text" placeholder="Search leads + results (/)">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="chip" id="live-indicator" role="status" aria-live="polite">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span id="live-label">Live</span>
+                    <span id="live-age" style="color:var(--text-muted);font-weight:900;"></span>
+                </div>
+                <button class="btn btn-secondary" type="button" onclick="location.reload()">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M20 12A8 8 0 1 1 17.7 6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4V10H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Refresh
+                </button>
+                <a class="btn btn-secondary" href="/api/pubsub/dashboard/api-console/" style="text-decoration:none;">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 7H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 17H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    API
+                </a>
+                <button class="btn btn-secondary" type="button" id="theme-toggle" aria-label="Toggle theme">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 18.5A6.5 6.5 0 1 0 12 5.5A6.5 6.5 0 0 0 12 18.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8V4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.3V21.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <section class="kpis" aria-label="Live statistics">
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 7H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 12H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 17H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Pending Leads
+                    </div>
+                    <div class="value" id="kpi-pending">{{ stats.pending_count }}</div>
+                    <div class="meta">Queue waiting to be called</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 6V12L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12A8 8 0 1 1 4 12A8 8 0 0 1 20 12Z" stroke="currentColor" stroke-width="1.8"/></svg>
+                        Processing
+                    </div>
+                    <div class="value" id="kpi-processing">{{ stats.processing_count }}</div>
+                    <div class="meta">Calls currently in progress</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M9 12.5L11 14.5L15 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 6.5H17.5V17.5H6.5V6.5Z" stroke="currentColor" stroke-width="1.8"/></svg>
+                        Completed
+                    </div>
+                    <div class="value" id="kpi-completed">{{ stats.completed_count }}</div>
+                    <div class="meta">Lead processing finished</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 16.5H12.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10.3 4.6L3.4 18.4H20.6L13.7 4.6C13.1 3.4 11.9 3.4 11.3 4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        Failed
+                    </div>
+                    <div class="value" id="kpi-failed">{{ stats.failed_count }}</div>
+                    <div class="meta">Needs retry or cleanup</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5H17.5V17.5H6.5V6.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 9H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 12H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Results
+                    </div>
+                    <div class="value" id="kpi-results">{{ stats.total_results }}</div>
+                    <div class="meta"><span id="kpi-fetched">{{ stats.fetched_count }}</span> fetched · <span id="kpi-unfetched">{{ stats.unfetched_count }}</span> not fetched</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.8H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.8 19.2H15.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 5.8V18.2C6.2 19.6 7.4 20.8 8.8 20.8H15.2C16.6 20.8 17.8 19.6 17.8 18.2V5.8" stroke="currentColor" stroke-width="1.8"/></svg>
+                        Active Seats
+                    </div>
+                    <div class="value" id="kpi-seats">{{ stats.active_seats }}</div>
+                    <div class="meta">Used right now</div>
+                </article>
+                <article class="kpi">
+                    <div class="label">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5V18.5L18.5 12L8 5.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        Auto-Caller
+                    </div>
+                    <div class="value" id="kpi-caller">{% if dispatcher.running %}Running{% else %}Idle{% endif %}</div>
+                    <div class="meta" id="kpi-caller-meta">Service: {{ selected_service }}</div>
+                </article>
+            </section>
+
+            <section class="panel" id="autocaller">
+                <div class="panel-head">
+                    <div>
+                        <h2>Auto-Caller (Seat-Based)</h2>
+                        <p>Select a service bot, optionally filter by campaign/source, then start seat-limited calling. Push API only queues leads; calls start from here.</p>
+                    </div>
+                    <div class="controls" style="grid-template-columns: 1.3fr 1fr 1fr 0.8fr auto;">
+                        <div class="field">
+                            <label for="service-selector">Service</label>
+                            <select id="service-selector" aria-label="Select caller service">
+                                {% for service in service_options %}
+                                <option value="{{ service.key }}"{% if service.key == selected_service %} selected{% endif %}>{{ service.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="start-campaign-filter">Campaign</label>
+                            <select id="start-campaign-filter">
+                                <option value="all">All campaigns</option>
+                                {% for campaign in campaign_choices %}
+                                <option value="{{ campaign }}">{{ campaign }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="start-source-filter">Source</label>
+                            <select id="start-source-filter">
+                                <option value="all">All sources</option>
+                                {% for source in source_choices %}
+                                <option value="{{ source }}">{{ source }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="batch-size-input">Seat Limit</label>
+                            <input id="batch-size-input" type="number" min="1" max="100" value="5" inputmode="numeric">
+                        </div>
+                        <div class="field">
+                            <label>&nbsp;</label>
+                            <div class="actions" style="justify-content:flex-end;">
+                                <button class="btn btn-primary" type="button" id="start-calling-btn">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5V18.5L18.5 12L8 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                                    Start Calling Pending
+                                </button>
+                                <form method="POST" action="/api/pubsub/dashboard/stop-calling/" class="confirm-form" data-confirm-title="Stop Auto-Caller" data-confirm-body="Stop auto-caller? No new calls will be started." style="margin:0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="service_key" class="service-key-input" value="{{ selected_service }}">
+                                    <button class="btn btn-danger" type="submit" id="stop-calling-btn"{% if not dispatcher.running %} disabled{% endif %}>
+                                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 7H17V17H7V7Z" stroke="currentColor" stroke-width="2"/></svg>
+                                        Stop
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seatbox" aria-label="Seat utilization">
+                    <div class="seatlabel" id="caller-status-chip">Auto-caller: {% if dispatcher.running %}Running{% else %}Idle{% endif %}</div>
+                    <div class="seats" id="seat-visual" aria-hidden="true"></div>
+                    <div class="seatmeta" id="seat-meta">0 of 5 in use</div>
+                    <div class="seatmeta" id="active-seats-chip" style="margin-left:auto;">Active seats: {{ stats.active_seats }}</div>
+                    <div class="seatmeta" id="pending-queue-chip">Pending queue: {{ stats.pending_count }}</div>
+                </div>
+            </section>
+
+            <section class="panel" id="leads">
+                <div class="panel-head">
+                    <div>
+                        <h2>Incoming Leads Queue</h2>
+                        <p>Search/filter leads and run row actions. Bulk delete removes from dashboard and DB.</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="field">
+                        <label for="lead-search">Search</label>
+                        <input id="lead-search" type="text" placeholder="Phone, name, campaign, source, conversation, error..." value="{{ filters.lead_q }}">
+                    </div>
+                    <div class="field">
+                        <label for="lead-status-filter">Status</label>
+                        <select id="lead-status-filter">
+                            <option value="all">All</option>
+                            <option value="pending"{% if filters.lead_status == 'pending' %} selected{% endif %}>Pending</option>
+                            <option value="processing"{% if filters.lead_status == 'processing' %} selected{% endif %}>Processing</option>
+                            <option value="completed"{% if filters.lead_status == 'completed' %} selected{% endif %}>Completed</option>
+                            <option value="failed"{% if filters.lead_status == 'failed' %} selected{% endif %}>Failed</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="lead-campaign-filter">Campaign</label>
+                        <div id="lead-campaign-filter" class="multi-checklist" aria-label="Lead campaign filter">
+                            <div class="multi-checklist-actions">
+                                <button type="button" class="link-btn" data-action="select-all">All</button>
+                                <button type="button" class="link-btn" data-action="clear">Clear</button>
+                            </div>
+                            <div class="multi-checklist-options">
+                                {% for campaign in campaign_choices %}
+                                <label class="multi-check-item">
+                                    <input type="checkbox" value="{{ campaign }}"{% if campaign in filters.lead_campaigns %} checked{% endif %}>
+                                    <span>{{ campaign }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="lead-source-filter">Source</label>
+                        <div id="lead-source-filter" class="multi-checklist" aria-label="Lead source filter">
+                            <div class="multi-checklist-actions">
+                                <button type="button" class="link-btn" data-action="select-all">All</button>
+                                <button type="button" class="link-btn" data-action="clear">Clear</button>
+                            </div>
+                            <div class="multi-checklist-options">
+                                {% for source in source_choices %}
+                                <label class="multi-check-item">
+                                    <input type="checkbox" value="{{ source }}"{% if source in filters.lead_sources %} checked{% endif %}>
+                                    <span>{{ source }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>&nbsp;</label>
+                        <div class="actions">
+                            <button type="button" class="btn btn-secondary" id="lead-clear-selection">Clear</button>
+                            <div class="columns">
+                                <button type="button" class="btn btn-secondary" id="lead-columns-btn">Columns</button>
+                                <div class="pop" id="lead-columns-pop" role="dialog" aria-label="Lead columns">
+                                    <h4>Lead Columns</h4>
+                                    <p class="hint">Hide/show columns without changing stored data.</p>
+                                    <div class="opt"><span>ID</span><input class="check" type="checkbox" data-col-toggle="lead-id"></div>
+                                    <div class="opt"><span>Email</span><input class="check" type="checkbox" data-col-toggle="lead-email"></div>
+                                    <div class="opt"><span>Created At</span><input class="check" type="checkbox" data-col-toggle="lead-created"></div>
+                                    <div class="opt"><span>Conversation</span><input class="check" type="checkbox" data-col-toggle="lead-conv"></div>
+                                    <div class="opt"><span>Processed At</span><input class="check" type="checkbox" data-col-toggle="lead-processed"></div>
+                                    <div class="opt"><span>Error</span><input class="check" type="checkbox" data-col-toggle="lead-error"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bulkbar" id="lead-bulkbar">
+                    <div class="count" id="lead-selected-chip">0 selected</div>
+                    <div class="actions">
+                        <span class="badge" id="lead-visible-chip">0 visible</span>
+                        <button class="btn btn-secondary" type="button" id="lead-process-selected" disabled>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5V18.5L18.5 12L8 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                            Process Selected
+                        </button>
+                        <button class="btn btn-danger" type="button" id="lead-delete-selected" disabled>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            Delete Selected
+                        </button>
+                        <form method="POST" action="/api/pubsub/dashboard/delete-failed-leads/" class="confirm-form" data-confirm-title="Delete Failed Leads" data-confirm-body="Delete all failed leads from DB?" style="margin:0;">
+                            {% csrf_token %}
+                            <button class="btn btn-danger" type="submit">Delete All Failed</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="left">
+                        <span class="badge">Statuses: pending, processing, completed, failed</span>
+                        <span class="badge">Row action can override service</span>
+                    </div>
+                    <div class="right">
+                        <form method="POST" action="/api/pubsub/dashboard/process-batch/" class="confirm-form" data-confirm-title="Process Top 5" data-confirm-body="Start calling the top 5 pending leads using the selected service?" style="margin:0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="service_key" class="service-key-input" value="{{ selected_service }}">
+                            <input type="hidden" name="batch_size" value="5">
+                            <button class="btn btn-secondary" type="submit">Process Top 5</button>
+                        </form>
+                        <form method="GET" action="/api/pubsub/dashboard/download-leads/" class="lead-download-form" style="margin:0;">
+                            <div class="lead-download-head">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18.5H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                                Download Leads
+                            </div>
+                            <div class="lead-download-fields">
+                                <label class="lead-download-field">
+                                    <span>Campaign</span>
+                                    <div class="multi-checklist" aria-label="Download filter campaign">
+                                        <div class="multi-checklist-actions">
+                                            <button type="button" class="link-btn" data-action="select-all">All</button>
+                                            <button type="button" class="link-btn" data-action="clear">Clear</button>
+                                        </div>
+                                        <div class="multi-checklist-options">
+                                            {% for campaign in campaign_choices %}
+                                            <label class="multi-check-item">
+                                                <input type="checkbox" name="campaign" value="{{ campaign }}"{% if campaign in filters.lead_campaigns %} checked{% endif %}>
+                                                <span>{{ campaign }}</span>
+                                            </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="lead-download-field">
+                                    <span>Source</span>
+                                    <div class="multi-checklist" aria-label="Download filter source">
+                                        <div class="multi-checklist-actions">
+                                            <button type="button" class="link-btn" data-action="select-all">All</button>
+                                            <button type="button" class="link-btn" data-action="clear">Clear</button>
+                                        </div>
+                                        <div class="multi-checklist-options">
+                                            {% for source in source_choices %}
+                                            <label class="multi-check-item">
+                                                <input type="checkbox" name="source" value="{{ source }}"{% if source in filters.lead_sources %} checked{% endif %}>
+                                                <span>{{ source }}</span>
+                                            </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="lead-download-field">
+                                    <span>Status</span>
+                                    <select name="status" aria-label="Download filter status">
+                                        <option value="all">All statuses</option>
+                                        <option value="pending"{% if filters.lead_status == 'pending' %} selected{% endif %}>Pending</option>
+                                        <option value="processing"{% if filters.lead_status == 'processing' %} selected{% endif %}>Processing</option>
+                                        <option value="completed"{% if filters.lead_status == 'completed' %} selected{% endif %}>Completed</option>
+                                        <option value="failed"{% if filters.lead_status == 'failed' %} selected{% endif %}>Failed</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <button class="btn btn-secondary lead-download-btn" type="submit">Download Excel</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="lead-table" aria-label="Incoming leads queue">
+                        <thead>
+                        <tr>
+                            <th class="check-col" data-col="lead-check"><input type="checkbox" id="lead-check-all" class="check" title="Select visible"></th>
+                            <th data-col="lead-id">ID</th>
+                            <th data-col="lead-phone">Phone</th>
+                            <th data-col="lead-name">Name</th>
+                            <th data-col="lead-email">Email</th>
+                            <th data-col="lead-campaign">Campaign</th>
+                            <th data-col="lead-source">Source</th>
+                            <th data-col="lead-status">Status</th>
+                            <th data-col="lead-created">Created</th>
+                            <th data-col="lead-conv">Conversation</th>
+                            <th data-col="lead-processed">Processed</th>
+                            <th data-col="lead-error">Error</th>
+                            <th data-col="lead-actions" style="text-align:right;">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for lead in incoming_leads %}
+                        <tr data-status="{{ lead.status|default:'pending' }}" data-campaign="{{ lead.campaign|default:''|lower }}" data-source="{{ lead.lead_source|default:''|lower }}">
+                            <td class="check-col" data-col="lead-check"><input type="checkbox" class="check lead-check" value="{{ lead.id }}"></td>
+                            <td data-col="lead-id">{{ lead.id }}</td>
+                            <td class="mono" data-col="lead-phone">{{ lead.phone_number }}</td>
+                            <td data-col="lead-name">{{ lead.full_name|default:"-" }}</td>
+                            <td data-col="lead-email">{{ lead.email|default:"-" }}</td>
+                            <td data-col="lead-campaign">{{ lead.campaign|default:"-" }}</td>
+                            <td data-col="lead-source">{{ lead.lead_source|default:"-" }}</td>
+                            <td data-col="lead-status">
+                                {% if lead.status == 'pending' %}<span class="status-badge status-pending"><span class="dot"></span>{{ lead.status_display|default:"Pending" }}</span>{% endif %}
+                                {% if lead.status == 'processing' %}<span class="status-badge status-processing"><span class="dot"></span>{{ lead.status_display|default:"Processing" }}</span>{% endif %}
+                                {% if lead.status == 'completed' %}<span class="status-badge status-completed"><span class="dot"></span>{{ lead.status_display|default:"Completed" }}</span>{% endif %}
+                                {% if lead.status == 'failed' %}<span class="status-badge status-failed"><span class="dot"></span>{{ lead.status_display|default:"Failed" }}</span>{% endif %}
+                            </td>
+                            <td data-col="lead-created">{{ lead.created_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                            <td class="mono" data-col="lead-conv">{{ lead.conversation_id|default:"-" }}</td>
+                            <td data-col="lead-processed">{{ lead.processed_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                            <td class="mono" data-col="lead-error">{{ lead.error_message|default:"-" }}</td>
+                            <td data-col="lead-actions">
+                                <div class="row-actions">
+                                    {% if lead.status == 'pending' or lead.status == 'failed' %}
+                                    <form method="POST" action="/api/pubsub/dashboard/process/{{ lead.id }}/" class="row-process-form" style="margin:0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="service_key" class="service-key-input row-service-input" value="{{ selected_service }}">
+                                        <select class="row-service-select row-service-override" aria-label="Override service for this lead">
+                                            <option value="">Use selected service</option>
+                                            {% for service in service_options %}
+                                            <option value="{{ service.key }}">{{ service.label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-secondary" style="height:44px;">
+                                            <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5V18.5L18.5 12L8 5.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                                            Process
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="POST" action="/api/pubsub/dashboard/lead/{{ lead.id }}/delete/" class="confirm-form" data-confirm-title="Delete Lead" data-confirm-body="Delete lead {{ lead.id }} from DB? This cannot be undone." style="margin:0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-icon" aria-label="Delete lead {{ lead.id }}">
+                                            <svg viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="13" class="empty">No incoming leads found.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="results">
+                <div class="panel-head">
+                    <div>
+                        <h2>Call Results</h2>
+                        <p>Voicemail-only calls are hidden here (but still ingested to CRM). Use filters and bulk delete to keep DB clean.</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="field">
+                        <label for="result-search">Search</label>
+                        <input id="result-search" type="text" placeholder="Conversation, phone, campaign, source, summary..." value="{{ filters.result_q }}">
+                    </div>
+                    <div class="field">
+                        <label for="result-fetch-filter">Pull State</label>
+                        <select id="result-fetch-filter">
+                            <option value="all">All</option>
+                            <option value="not-fetched"{% if filters.result_fetch == 'not-fetched' %} selected{% endif %}>Not fetched</option>
+                            <option value="fetched"{% if filters.result_fetch == 'fetched' %} selected{% endif %}>Fetched</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="result-campaign-filter">Campaign</label>
+                        <div id="result-campaign-filter" class="multi-checklist" aria-label="Result campaign filter">
+                            <div class="multi-checklist-actions">
+                                <button type="button" class="link-btn" data-action="select-all">All</button>
+                                <button type="button" class="link-btn" data-action="clear">Clear</button>
+                            </div>
+                            <div class="multi-checklist-options">
+                                {% for campaign in campaign_choices %}
+                                <label class="multi-check-item">
+                                    <input type="checkbox" value="{{ campaign }}"{% if campaign in filters.result_campaigns %} checked{% endif %}>
+                                    <span>{{ campaign }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="result-source-filter">Source</label>
+                        <div id="result-source-filter" class="multi-checklist" aria-label="Result source filter">
+                            <div class="multi-checklist-actions">
+                                <button type="button" class="link-btn" data-action="select-all">All</button>
+                                <button type="button" class="link-btn" data-action="clear">Clear</button>
+                            </div>
+                            <div class="multi-checklist-options">
+                                {% for source in source_choices %}
+                                <label class="multi-check-item">
+                                    <input type="checkbox" value="{{ source }}"{% if source in filters.result_sources %} checked{% endif %}>
+                                    <span>{{ source }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>&nbsp;</label>
+                        <div class="actions">
+                            <select id="result-sentiment-filter" style="min-width:180px;">
+                                <option value="all">All sentiment</option>
+                                {% for sentiment in sentiment_choices %}
+                                <option value="{{ sentiment }}"{% if filters.result_sentiment == sentiment %} selected{% endif %}>{{ sentiment }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" class="btn btn-secondary" id="result-clear-selection">Clear</button>
+                            <div class="columns">
+                                <button type="button" class="btn btn-secondary" id="result-columns-btn">Columns</button>
+                                <div class="pop" id="result-columns-pop" role="dialog" aria-label="Result columns">
+                                    <h4>Result Columns</h4>
+                                    <p class="hint">Keep it compact by default.</p>
+                                    <div class="opt"><span>ID</span><input class="check" type="checkbox" data-col-toggle="res-id"></div>
+                                    <div class="opt"><span>Email</span><input class="check" type="checkbox" data-col-toggle="res-email"></div>
+                                    <div class="opt"><span>Conversation</span><input class="check" type="checkbox" data-col-toggle="res-conv"></div>
+                                    <div class="opt"><span>Pulled At</span><input class="check" type="checkbox" data-col-toggle="res-pulled"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bulkbar" id="result-bulkbar">
+                    <div class="count" id="result-selected-chip">0 selected</div>
+                    <div class="actions">
+                        <span class="badge" id="result-visible-chip">0 visible</span>
+                        <button class="btn btn-danger" type="button" id="result-delete-selected" disabled>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            Delete Selected
+                        </button>
+                        <form method="POST" action="/api/pubsub/dashboard/delete-fetched-results/" class="confirm-form" data-confirm-title="Delete Fetched Results" data-confirm-body="Delete all fetched results from DB?" style="margin:0;">
+                            {% csrf_token %}
+                            <button class="btn btn-danger" type="submit">Delete All Fetched</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="left">
+                        <span class="badge">Export supports multi-select Campaign/Source</span>
+                    </div>
+                    <div class="right">
+                        <form method="GET" action="/api/pubsub/dashboard/download-results/" class="lead-download-form result-download-form" style="margin:0;">
+                            <div class="lead-download-head">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18.5H19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+                                Download Results
+                            </div>
+                            <div class="lead-download-fields">
+                                <label class="lead-download-field">
+                                    <span>Campaign</span>
+                                    <div class="multi-checklist" aria-label="Results download filter campaign">
+                                        <div class="multi-checklist-actions">
+                                            <button type="button" class="link-btn" data-action="select-all">All</button>
+                                            <button type="button" class="link-btn" data-action="clear">Clear</button>
+                                        </div>
+                                        <div class="multi-checklist-options">
+                                            {% for campaign in campaign_choices %}
+                                            <label class="multi-check-item">
+                                                <input type="checkbox" name="campaign" value="{{ campaign }}"{% if campaign in filters.result_campaigns %} checked{% endif %}>
+                                                <span>{{ campaign }}</span>
+                                            </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="lead-download-field">
+                                    <span>Source</span>
+                                    <div class="multi-checklist" aria-label="Results download filter source">
+                                        <div class="multi-checklist-actions">
+                                            <button type="button" class="link-btn" data-action="select-all">All</button>
+                                            <button type="button" class="link-btn" data-action="clear">Clear</button>
+                                        </div>
+                                        <div class="multi-checklist-options">
+                                            {% for source in source_choices %}
+                                            <label class="multi-check-item">
+                                                <input type="checkbox" name="source" value="{{ source }}"{% if source in filters.result_sources %} checked{% endif %}>
+                                                <span>{{ source }}</span>
+                                            </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="lead-download-field">
+                                    <span>Pull State</span>
+                                    <select name="fetch" aria-label="Results download filter pull state">
+                                        <option value="all">All</option>
+                                        <option value="not-fetched"{% if filters.result_fetch == 'not-fetched' %} selected{% endif %}>Not fetched</option>
+                                        <option value="fetched"{% if filters.result_fetch == 'fetched' %} selected{% endif %}>Fetched</option>
+                                    </select>
+                                </label>
+                                <label class="lead-download-field">
+                                    <span>Sentiment</span>
+                                    <select name="sentiment" aria-label="Results download filter sentiment">
+                                        <option value="all">All sentiment</option>
+                                        {% for sentiment in sentiment_choices %}
+                                        <option value="{{ sentiment }}"{% if filters.result_sentiment == sentiment %} selected{% endif %}>{{ sentiment }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                            </div>
+                            <button class="btn btn-secondary lead-download-btn" type="submit">Download CSV</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="result-table" aria-label="Call results">
+                        <thead>
+                        <tr>
+                            <th class="check-col" data-col="res-check"><input type="checkbox" id="result-check-all" class="check" title="Select visible"></th>
+                            <th data-col="res-id">ID</th>
+                            <th data-col="res-conv">Conversation</th>
+                            <th data-col="res-phone">Phone</th>
+                            <th data-col="res-name">Name</th>
+                            <th data-col="res-email">Email</th>
+                            <th data-col="res-campaign">Campaign</th>
+                            <th data-col="res-source">Source</th>
+                            <th data-col="res-calltime">Call Time</th>
+                            <th data-col="res-duration">Duration</th>
+                            <th data-col="res-sentiment">Sentiment</th>
+                            <th data-col="res-summary">Summary</th>
+                            <th data-col="res-recording">Recording</th>
+                            <th data-col="res-pullstate">Pull Status</th>
+                            <th data-col="res-pulled">Pulled At</th>
+                            <th data-col="res-actions" style="text-align:right;">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for result in results %}
+                        {% if result.linked_campaign and result.linked_campaign != "-" and result.linked_source and result.linked_source != "-" %}
+                        <tr
+                            data-fetch-state="{% if result.pulled_at %}fetched{% else %}not-fetched{% endif %}"
+                            data-campaign="{{ result.linked_campaign|default:''|lower }}"
+                            data-source="{{ result.linked_source|default:''|lower }}"
+                            data-sentiment="{{ result.sentiment|default:''|lower }}"
+                        >
+                            <td class="check-col" data-col="res-check"><input type="checkbox" class="check result-check" value="{{ result.id }}"></td>
+                            <td data-col="res-id">{{ result.id }}</td>
+                            <td class="mono" data-col="res-conv">{{ result.conversation_id }}</td>
+                            <td class="mono" data-col="res-phone">{{ result.phone_number }}</td>
+                            <td data-col="res-name">{{ result.linked_full_name|default:"-" }}</td>
+                            <td data-col="res-email">{{ result.linked_email|default:"-" }}</td>
+                            <td data-col="res-campaign">{{ result.linked_campaign|default:"-" }}</td>
+                            <td data-col="res-source">{{ result.linked_source|default:"-" }}</td>
+                            <td data-col="res-calltime">{{ result.call_time|date:"Y-m-d H:i" }}</td>
+                            <td data-col="res-duration">{{ result.duration_seconds|floatformat:1 }}</td>
+                            <td data-col="res-sentiment">{% if result.sentiment %}<span class="status-badge status-processing"><span class="dot"></span>{{ result.sentiment }}</span>{% else %}-{% endif %}</td>
+                            <td class="summary" data-col="res-summary">{{ result.summary|default:"-" }}</td>
+                            <td data-col="res-recording">{% if result.recording_url %}<a href="{{ result.recording_url }}" target="_blank" rel="noreferrer">Listen</a>{% else %}-{% endif %}</td>
+                            <td data-col="res-pullstate">{% if result.pulled_at %}<span class="status-badge status-fetched"><span class="dot"></span>Fetched</span>{% else %}<span class="status-badge status-pending"><span class="dot"></span>Not fetched</span>{% endif %}</td>
+                            <td data-col="res-pulled">{{ result.pulled_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                            <td data-col="res-actions">
+                                <form method="POST" action="/api/pubsub/dashboard/result/{{ result.id }}/delete/" class="confirm-form" data-confirm-title="Delete Result" data-confirm-body="Delete result {{ result.id }} from DB? This cannot be undone." style="margin:0;display:flex;justify-content:flex-end;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-icon" aria-label="Delete result {{ result.id }}">
+                                        <svg viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% empty %}
+                        <tr><td colspan="16" class="empty">No call results available.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="tools">
+                <div class="panel-head">
+                    <div>
+                        <h2>Manual Tools</h2>
+                        <p>Add manual leads directly into the queue (useful for testing).</p>
+                    </div>
+                </div>
+                <form method="POST" action="/api/pubsub/dashboard/add/" class="controls" style="grid-template-columns: 1fr 1fr 1fr 1fr 1fr auto;">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label>Phone</label>
+                        <input type="text" name="phone_number" placeholder="Phone (+918435527927)" required>
+                    </div>
+                    <div class="field">
+                        <label>Name</label>
+                        <input type="text" name="full_name" placeholder="Full Name">
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="Email">
+                    </div>
+                    <div class="field">
+                        <label>Campaign</label>
+                        <input type="text" name="campaign" placeholder="Campaign">
+                    </div>
+                    <div class="field">
+                        <label>Source</label>
+                        <input type="text" name="lead_source" placeholder="Lead Source">
+                    </div>
+                    <div class="field">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-secondary" type="submit">Add Lead</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <form id="start-calling-form" method="POST" action="/api/pubsub/dashboard/process-batch/" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="service_key" class="service-key-input" id="start-calling-service-key" value="{{ selected_service }}">
+            <input type="hidden" name="batch_size" id="start-calling-batch-size" value="5">
+            <input type="hidden" name="campaign_filter" id="start-calling-campaign-filter" value="all">
+            <input type="hidden" name="source_filter" id="start-calling-source-filter" value="all">
+        </form>
+        <form id="bulk-lead-process-form" method="POST" action="/api/pubsub/dashboard/process-selected-leads/" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="lead_ids_csv" id="bulk-lead-process-ids">
+            <input type="hidden" name="service_key" class="service-key-input" id="bulk-lead-process-service-key" value="{{ selected_service }}">
+        </form>
+        <form id="bulk-lead-delete-form" method="POST" action="/api/pubsub/dashboard/delete-selected-leads/" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="lead_ids_csv" id="bulk-lead-delete-ids">
+        </form>
+        <form id="bulk-result-delete-form" method="POST" action="/api/pubsub/dashboard/delete-selected-results/" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="result_ids_csv" id="bulk-result-delete-ids">
+        </form>
+
+        <div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm action">
+            <div class="modal-card">
+                <h3 id="confirm-title">Confirm</h3>
+                <p id="confirm-body">Are you sure?</p>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" id="confirm-cancel">Cancel</button>
+                    <button class="btn btn-danger" type="button" id="confirm-ok">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var LS_THEME = "pubsub_theme";
+        var LS_LEAD_COLS = "pubsub_lead_cols_v2";
+        var LS_RESULT_COLS = "pubsub_result_cols_v1";
+        // Store column visibility prefs in outer scope so live-inserted rows
+        // inherit the same hidden/visible columns.
+        var leadPrefs = null;
+        var resPrefs = null;
+
+        function qs(id) { return document.getElementById(id); }
+
+        function visibleRows(selector) {
+            return Array.prototype.slice.call(document.querySelectorAll(selector)).filter(function (row) {
+                return row.style.display !== "none";
+            });
+        }
+
+        function checkedValues(selector) {
+            return Array.prototype.slice.call(document.querySelectorAll(selector + ":checked")).map(function (el) {
+                return el.value;
+            });
+        }
+
+        function _formatValue(value, fallback) {
+            if (value === undefined || value === null || value === "") return (fallback || "-");
+            return String(value);
+        }
+
+        function currentServiceKey() {
+            return (qs("service-selector").value || "ipv_consultation").trim();
+        }
+
+        function syncServiceInputs() {
+            var value = currentServiceKey();
+            document.querySelectorAll(".service-key-input").forEach(function (input) { input.value = value; });
+            var opt = qs("service-selector").options[qs("service-selector").selectedIndex];
+            var meta = qs("kpi-caller-meta");
+            if (meta) meta.textContent = "Service: " + (opt ? opt.textContent.trim() : value);
+        }
+
+        function statusBadgeHTML(status, statusDisplay) {
+            var s = String(status || "").toLowerCase();
+            var label = String(statusDisplay || "").trim();
+            if (s === "pending") return '<span class="status-badge status-pending"><span class="dot"></span>' + (label || "Pending") + '</span>';
+            if (s === "processing") return '<span class="status-badge status-processing"><span class="dot"></span>' + (label || "Processing") + '</span>';
+            if (s === "completed") return '<span class="status-badge status-completed"><span class="dot"></span>' + (label || "Completed") + '</span>';
+            if (s === "failed") return '<span class="status-badge status-failed"><span class="dot"></span>' + (label || "Failed") + '</span>';
+            return "-";
+        }
+
+        function selectedFilterValues(selectId) {
+            var container = qs(selectId);
+            if (!container) return [];
+            if (container.tagName && container.tagName.toLowerCase() === "select") {
+                return Array.prototype.slice.call(container.options || [])
+                    .filter(function (opt) { return !!opt.selected; })
+                    .map(function (opt) { return String(opt.value || "").toLowerCase().trim(); })
+                    .filter(function (value) { return !!value && value !== "all"; });
+            }
+            return Array.prototype.slice.call(container.querySelectorAll('input[type="checkbox"]:checked'))
+                .map(function (el) { return String(el.value || "").toLowerCase().trim(); })
+                .filter(function (value) { return !!value && value !== "all"; });
+        }
+
+        function applyLeadFilter() {
+            var search = (qs("lead-search").value || "").toLowerCase().trim();
+            var status = (qs("lead-status-filter").value || "all").toLowerCase();
+            var campaigns = selectedFilterValues("lead-campaign-filter");
+            var sources = selectedFilterValues("lead-source-filter");
+            document.querySelectorAll("#lead-table tbody tr[data-status]").forEach(function (row) {
+                var rowText = row.textContent.toLowerCase();
+                var rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
+                var rowCampaign = (row.getAttribute("data-campaign") || "").toLowerCase();
+                var rowSource = (row.getAttribute("data-source") || "").toLowerCase();
+                var statusOk = status === "all" || rowStatus === status;
+                var campaignOk = campaigns.length === 0 || campaigns.indexOf(rowCampaign) !== -1;
+                var sourceOk = sources.length === 0 || sources.indexOf(rowSource) !== -1;
+                var searchOk = !search || rowText.indexOf(search) !== -1;
+                row.style.display = (statusOk && campaignOk && sourceOk && searchOk) ? "" : "none";
+            });
+            syncLeadSelection();
+        }
+
+        function applyResultFilter() {
+            var search = (qs("result-search").value || "").toLowerCase().trim();
+            var fetchState = (qs("result-fetch-filter").value || "all").toLowerCase();
+            var campaigns = selectedFilterValues("result-campaign-filter");
+            var sources = selectedFilterValues("result-source-filter");
+            var sentiment = (qs("result-sentiment-filter").value || "all").toLowerCase();
+            document.querySelectorAll("#result-table tbody tr[data-fetch-state]").forEach(function (row) {
+                var rowText = row.textContent.toLowerCase();
+                var state = (row.getAttribute("data-fetch-state") || "").toLowerCase();
+                var rowCampaign = (row.getAttribute("data-campaign") || "").toLowerCase();
+                var rowSource = (row.getAttribute("data-source") || "").toLowerCase();
+                var rowSentiment = (row.getAttribute("data-sentiment") || "").toLowerCase();
+                var stateOk = fetchState === "all" || state === fetchState;
+                var campaignOk = campaigns.length === 0 || campaigns.indexOf(rowCampaign) !== -1;
+                var sourceOk = sources.length === 0 || sources.indexOf(rowSource) !== -1;
+                var sentimentOk = sentiment === "all" || rowSentiment === sentiment;
+                var searchOk = !search || rowText.indexOf(search) !== -1;
+                row.style.display = (stateOk && campaignOk && sourceOk && sentimentOk && searchOk) ? "" : "none";
+            });
+            syncResultSelection();
+        }
+
+        function syncLeadSelection() {
+            var selected = checkedValues(".lead-check");
+            var leadVisibleRows = visibleRows("#lead-table tbody tr[data-status]");
+
+            qs("lead-selected-chip").textContent = selected.length + " selected";
+            qs("lead-visible-chip").textContent = leadVisibleRows.length + " visible";
+            qs("lead-process-selected").disabled = selected.length === 0;
+            qs("lead-delete-selected").disabled = selected.length === 0;
+
+            var bulk = qs("lead-bulkbar");
+            if (bulk) bulk.classList.toggle("show", selected.length > 0);
+
+            document.querySelectorAll(".lead-check").forEach(function (box) {
+                var tr = box.closest("tr");
+                if (tr) tr.classList.toggle("row-selected", box.checked);
+            });
+
+            var visibleChecks = leadVisibleRows.map(function (row) { return row.querySelector(".lead-check"); }).filter(Boolean);
+            var allVisibleChecked = visibleChecks.length > 0 && visibleChecks.every(function (c) { return c.checked; });
+            qs("lead-check-all").checked = allVisibleChecked;
+        }
+
+        function syncResultSelection() {
+            var selected = checkedValues(".result-check");
+            var rows = visibleRows("#result-table tbody tr[data-fetch-state]");
+
+            qs("result-selected-chip").textContent = selected.length + " selected";
+            qs("result-visible-chip").textContent = rows.length + " visible";
+            qs("result-delete-selected").disabled = selected.length === 0;
+
+            var bulk = qs("result-bulkbar");
+            if (bulk) bulk.classList.toggle("show", selected.length > 0);
+
+            document.querySelectorAll(".result-check").forEach(function (box) {
+                var tr = box.closest("tr");
+                if (tr) tr.classList.toggle("row-selected", box.checked);
+            });
+
+            var visibleChecks = rows.map(function (row) { return row.querySelector(".result-check"); }).filter(Boolean);
+            var allVisibleChecked = visibleChecks.length > 0 && visibleChecks.every(function (c) { return c.checked; });
+            qs("result-check-all").checked = allVisibleChecked;
+        }
+
+        function setVisibleChecked(rowSelector, checkboxSelector, checked) {
+            visibleRows(rowSelector).forEach(function (row) {
+                var box = row.querySelector(checkboxSelector);
+                if (box) box.checked = checked;
+            });
+        }
+
+        function submitBulk(formId, inputId, ids, confirmTitle, confirmBody) {
+            if (!ids.length) return;
+            openConfirm(ConfirmKind.SUBMIT, {
+                title: confirmTitle,
+                body: confirmBody.replace("{count}", String(ids.length)),
+                onConfirm: function () {
+                    syncServiceInputs();
+                    qs(inputId).value = ids.join(",");
+                    qs(formId).submit();
+                }
+            });
+        }
+
+        // Theme
+        function setTheme(theme) {
+            document.body.setAttribute("data-theme", theme);
+            try { localStorage.setItem(LS_THEME, theme); } catch (e) {}
+        }
+
+        function initTheme() {
+            var stored = null;
+            try { stored = localStorage.getItem(LS_THEME); } catch (e) {}
+            if (stored === "light" || stored === "dark") setTheme(stored);
+        }
+
+        // Columns prefs
+        function _readJSON(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                if (!raw) return fallback;
+                return JSON.parse(raw);
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function _writeJSON(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+        }
+
+        function setColVisible(colKey, visible) {
+            var selector = '#lead-table [data-col="' + colKey + '"], #result-table [data-col="' + colKey + '"]';
+            document.querySelectorAll(selector).forEach(function (el) {
+                el.classList.toggle("hidden-col", !visible);
+            });
+        }
+
+        function applyLeadColumns(prefs) {
+            setColVisible("lead-id", !!prefs["lead-id"]);
+            setColVisible("lead-email", !!prefs["lead-email"]);
+            setColVisible("lead-created", !!prefs["lead-created"]);
+            setColVisible("lead-conv", !!prefs["lead-conv"]);
+            setColVisible("lead-processed", !!prefs["lead-processed"]);
+            setColVisible("lead-error", !!prefs["lead-error"]);
+        }
+
+        function applyResultColumns(prefs) {
+            setColVisible("res-id", !!prefs["res-id"]);
+            setColVisible("res-email", !!prefs["res-email"]);
+            setColVisible("res-conv", !!prefs["res-conv"]);
+            setColVisible("res-pulled", !!prefs["res-pulled"]);
+        }
+
+        function initColumnPrefs() {
+            leadPrefs = _readJSON(LS_LEAD_COLS, {
+                "lead-id": false,
+                "lead-email": true,
+                "lead-created": true,
+                "lead-conv": false,
+                "lead-processed": false,
+                "lead-error": true
+            });
+            resPrefs = _readJSON(LS_RESULT_COLS, {
+                "res-id": false,
+                "res-email": false,
+                "res-conv": false,
+                "res-pulled": false
+            });
+            applyLeadColumns(leadPrefs);
+            applyResultColumns(resPrefs);
+
+            qs("lead-columns-pop").querySelectorAll("input[data-col-toggle]").forEach(function (box) {
+                var k = box.getAttribute("data-col-toggle");
+                box.checked = !!leadPrefs[k];
+                box.addEventListener("change", function () {
+                    leadPrefs[k] = box.checked;
+                    _writeJSON(LS_LEAD_COLS, leadPrefs);
+                    applyLeadColumns(leadPrefs);
+                });
+            });
+
+            qs("result-columns-pop").querySelectorAll("input[data-col-toggle]").forEach(function (box) {
+                var k = box.getAttribute("data-col-toggle");
+                box.checked = !!resPrefs[k];
+                box.addEventListener("change", function () {
+                    resPrefs[k] = box.checked;
+                    _writeJSON(LS_RESULT_COLS, resPrefs);
+                    applyResultColumns(resPrefs);
+                });
+            });
+        }
+
+        function togglePop(btnId, popId) {
+            var btn = qs(btnId);
+            var pop = qs(popId);
+            if (!btn || !pop) return;
+            btn.addEventListener("click", function () {
+                pop.classList.toggle("open");
+            });
+            document.addEventListener("click", function (e) {
+                if (!pop.classList.contains("open")) return;
+                if (pop.contains(e.target) || btn.contains(e.target)) return;
+                pop.classList.remove("open");
+            });
+        }
+
+        // Confirm modal
+        var ConfirmKind = { SUBMIT: "submit" };
+        var confirmState = { open: false, onConfirm: null };
+
+        function openConfirm(kind, opts) {
+            var modal = qs("confirm-modal");
+            qs("confirm-title").textContent = opts.title || "Confirm";
+            qs("confirm-body").textContent = opts.body || "Are you sure?";
+            confirmState.open = true;
+            confirmState.onConfirm = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+            modal.classList.add("open");
+        }
+
+        function closeConfirm() {
+            var modal = qs("confirm-modal");
+            confirmState.open = false;
+            confirmState.onConfirm = null;
+            modal.classList.remove("open");
+        }
+
+        function hookConfirmForms() {
+            document.querySelectorAll("form.confirm-form").forEach(function (form) {
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    var title = form.getAttribute("data-confirm-title") || "Confirm";
+                    var body = form.getAttribute("data-confirm-body") || "Are you sure?";
+                    openConfirm(ConfirmKind.SUBMIT, {
+                        title: title,
+                        body: body,
+                        onConfirm: function () { form.submit(); }
+                    });
+                });
+            });
+        }
+
+        // Seats visualization
+        function renderSeats(active, limit) {
+            var el = qs("seat-visual");
+            if (!el) return;
+            el.innerHTML = "";
+            var lim = Math.max(1, Math.min(100, parseInt(limit || "5", 10) || 5));
+            var act = Math.max(0, Math.min(lim, parseInt(active || "0", 10) || 0));
+            // Keep visual compact: show up to 10 seats as boxes, else show 10 boxes + text.
+            var visual = Math.min(lim, 10);
+            for (var i = 1; i <= visual; i++) {
+                var seat = document.createElement("div");
+                seat.className = "seat " + (i <= act ? "occ" : "empty");
+                seat.textContent = String(i);
+                el.appendChild(seat);
+            }
+            qs("seat-meta").textContent = act + " of " + lim + " in use";
+        }
+
+        // Live polling
+        var liveRequestInFlight = false;
+        var liveIntervalMs = 5000;
+        var liveTimer = null;
+        var lastLiveAt = null;
+        var liveSeq = 0;
+        var liveTimeoutMs = 15000;
+
+        function markLive(ok) {
+            var chip = qs("live-indicator");
+            var label = qs("live-label");
+            if (!chip || !label) return;
+            if (ok) {
+                chip.classList.remove("offline");
+                label.textContent = "Live";
+            } else {
+                chip.classList.add("offline");
+                label.textContent = "Offline";
+            }
+        }
+
+        function updateLiveAge() {
+            var ageEl = qs("live-age");
+            if (!ageEl) return;
+            if (!lastLiveAt) { ageEl.textContent = ""; return; }
+            var secs = Math.max(0, Math.floor((Date.now() - lastLiveAt) / 1000));
+            ageEl.textContent = "· " + secs + "s";
+        }
+
+        function updateStats(payload) {
+            if (!payload || !payload.stats) return;
+            var s = payload.stats;
+            qs("kpi-pending").textContent = _formatValue(s.pending_count, "0");
+            qs("kpi-processing").textContent = _formatValue(s.processing_count, "0");
+            qs("kpi-completed").textContent = _formatValue(s.completed_count, "0");
+            qs("kpi-failed").textContent = _formatValue(s.failed_count, "0");
+            qs("kpi-results").textContent = _formatValue(s.total_results, "0");
+            qs("kpi-fetched").textContent = _formatValue(s.fetched_count, "0");
+            qs("kpi-unfetched").textContent = _formatValue(s.unfetched_count, "0");
+            qs("kpi-seats").textContent = _formatValue(s.active_seats, "0");
+
+            if (qs("active-seats-chip")) qs("active-seats-chip").textContent = "Active seats: " + _formatValue(s.active_seats, "0");
+            if (qs("pending-queue-chip")) qs("pending-queue-chip").textContent = "Pending queue: " + _formatValue(s.pending_count, "0");
+            renderSeats(s.active_seats, qs("batch-size-input").value || "5");
+        }
+
+        function updateDispatcher(d) {
+            if (!d) return;
+            var running = !!d.running;
+            qs("kpi-caller").textContent = running ? "Running" : "Idle";
+            var cfg = d.config || {};
+            var label = running ? "Auto-caller: Running" : "Auto-caller: Idle";
+            var parts = [];
+            if (cfg.service_key) parts.push(cfg.service_key);
+            if (cfg.seat_limit) parts.push("seats=" + cfg.seat_limit);
+            if (cfg.campaign_filter && cfg.campaign_filter !== "all") parts.push("campaign=" + cfg.campaign_filter);
+            if (cfg.source_filter && cfg.source_filter !== "all") parts.push("source=" + cfg.source_filter);
+            if (parts.length) label += " (" + parts.join(", ") + ")";
+            qs("caller-status-chip").textContent = label;
+
+            qs("start-calling-btn").disabled = running;
+            qs("stop-calling-btn").disabled = !running;
+        }
+
+        function findLeadRowById(id) {
+            return document.querySelector('#lead-table tbody tr td:first-child input[value="' + id + '"]');
+        }
+
+        function createLeadRow(lead) {
+            // Keep same column order as server-rendered template.
+            var tr = document.createElement("tr");
+            tr.setAttribute("data-status", lead.status || "pending");
+            tr.setAttribute("data-campaign", String(lead.campaign || "").toLowerCase());
+            tr.setAttribute("data-source", String(lead.lead_source || "").toLowerCase());
+
+            tr.innerHTML =
+                '<td class="check-col" data-col="lead-check"><input type="checkbox" class="check lead-check" value="' + lead.id + '"></td>' +
+                '<td data-col="lead-id">' + _formatValue(lead.id, "-") + '</td>' +
+                '<td class="mono" data-col="lead-phone">' + _formatValue(lead.phone_number, "-") + '</td>' +
+                '<td data-col="lead-name">' + _formatValue(lead.full_name, "-") + '</td>' +
+                '<td data-col="lead-email">' + _formatValue(lead.email, "-") + '</td>' +
+                '<td data-col="lead-campaign">' + _formatValue(lead.campaign, "-") + '</td>' +
+                '<td data-col="lead-source">' + _formatValue(lead.lead_source, "-") + '</td>' +
+                '<td data-col="lead-status">' + statusBadgeHTML(lead.status, lead.status_display) + '</td>' +
+                '<td data-col="lead-created">' + _formatValue(lead.created_at, "-") + '</td>' +
+                '<td class="mono" data-col="lead-conv">' + _formatValue(lead.conversation_id, "-") + '</td>' +
+                '<td data-col="lead-processed">' + _formatValue(lead.processed_at, "-") + '</td>' +
+                '<td class="mono" data-col="lead-error">' + _formatValue(lead.error_message, "-") + '</td>' +
+                '<td data-col="lead-actions"><div class="row-actions"></div></td>';
+            return tr;
+        }
+
+        function updateLeadRows(leads) {
+            if (!Array.isArray(leads)) return;
+            var tbody = qs("lead-table").querySelector("tbody");
+            leads.forEach(function (lead) {
+                var box = findLeadRowById(lead.id);
+                if (!box) {
+                    // Create row only if table exists and we have enough fields.
+                    if (!tbody || !lead || !lead.id) return;
+                    var newRow = createLeadRow(lead);
+                    tbody.insertBefore(newRow, tbody.firstChild);
+                    newRow.querySelector(".lead-check").addEventListener("change", syncLeadSelection);
+                    if (leadPrefs) applyLeadColumns(leadPrefs);
+                    return;
+                }
+                var tr = box.closest("tr");
+                if (!tr) return;
+
+                if (lead.status !== undefined || lead.status_display !== undefined) {
+                    if (lead.status !== undefined) tr.setAttribute("data-status", lead.status);
+                    var statusCell = tr.querySelector('[data-col="lead-status"]');
+                    if (statusCell) {
+                        var rowStatus = (lead.status !== undefined) ? lead.status : tr.getAttribute("data-status");
+                        statusCell.innerHTML = statusBadgeHTML(rowStatus, lead.status_display);
+                    }
+                }
+                if (lead.campaign !== undefined) tr.setAttribute("data-campaign", String(lead.campaign || "").toLowerCase());
+                if (lead.lead_source !== undefined) tr.setAttribute("data-source", String(lead.lead_source || "").toLowerCase());
+                if (lead.email !== undefined) {
+                    var emailCell = tr.querySelector('[data-col="lead-email"]');
+                    if (emailCell) emailCell.textContent = _formatValue(lead.email, "-");
+                }
+                if (lead.created_at !== undefined) {
+                    var createdCell = tr.querySelector('[data-col="lead-created"]');
+                    if (createdCell) createdCell.textContent = _formatValue(lead.created_at, "-");
+                }
+
+                var convCell = tr.querySelector('[data-col="lead-conv"]');
+                if (convCell) convCell.textContent = _formatValue(lead.conversation_id, "-");
+                var processedCell = tr.querySelector('[data-col="lead-processed"]');
+                if (processedCell) processedCell.textContent = _formatValue(lead.processed_at, "-");
+
+                var errCell = tr.querySelector('[data-col="lead-error"]');
+                if (errCell) {
+                    var fallbackMsg = lead.last_event_message || lead.last_event_type || null;
+                    var msg = "-";
+                    if (String(lead.status || "").toLowerCase() === "failed") {
+                        msg = lead.error_message || fallbackMsg || "failed";
+                    }
+                    errCell.textContent = _formatValue(msg, "-");
+                }
+            });
+        }
+
+        function findResultRowById(id) {
+            return document.querySelector('#result-table tbody tr td:first-child input[value="' + id + '"]');
+        }
+
+        function createResultRow(result) {
+            var tr = document.createElement("tr");
+            var fetchState = result.pulled_at ? "fetched" : "not-fetched";
+            tr.setAttribute("data-fetch-state", fetchState);
+            tr.setAttribute("data-campaign", String(result.linked_campaign || "").toLowerCase());
+            tr.setAttribute("data-source", String(result.linked_source || "").toLowerCase());
+            tr.setAttribute("data-sentiment", String(result.sentiment || "").toLowerCase());
+
+            var sentimentHTML = result.sentiment ? ('<span class="status-badge status-processing"><span class="dot"></span>' + result.sentiment + '</span>') : "-";
+            var pullHTML = result.pulled_at
+                ? '<span class="status-badge status-fetched"><span class="dot"></span>Fetched</span>'
+                : '<span class="status-badge status-pending"><span class="dot"></span>Not fetched</span>';
+            var recHTML = result.recording_url ? ('<a href="' + result.recording_url + '" target="_blank" rel="noreferrer">Listen</a>') : "-";
+            var delHTML =
+                '<button type="button" class="btn btn-danger btn-icon js-result-row-delete" data-result-id="' + _formatValue(result.id, "") + '" aria-label="Delete result">' +
+                '<svg viewBox="0 0 24 24" fill="none"><path d="M7 7L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+                "</button>";
+
+            tr.innerHTML =
+                '<td class="check-col" data-col="res-check"><input type="checkbox" class="check result-check" value="' + result.id + '"></td>' +
+                '<td data-col="res-id">' + _formatValue(result.id, "-") + '</td>' +
+                '<td class="mono" data-col="res-conv">' + _formatValue(result.conversation_id, "-") + '</td>' +
+                '<td class="mono" data-col="res-phone">' + _formatValue(result.phone_number, "-") + '</td>' +
+                '<td data-col="res-name">' + _formatValue(result.linked_full_name, "-") + '</td>' +
+                '<td data-col="res-email">' + _formatValue(result.linked_email, "-") + '</td>' +
+                '<td data-col="res-campaign">' + _formatValue(result.linked_campaign, "-") + '</td>' +
+                '<td data-col="res-source">' + _formatValue(result.linked_source, "-") + '</td>' +
+                '<td data-col="res-calltime">' + _formatValue(result.call_time, "-") + '</td>' +
+                '<td data-col="res-duration">' + _formatValue(result.duration_seconds, "-") + '</td>' +
+                '<td data-col="res-sentiment">' + sentimentHTML + '</td>' +
+                '<td class="summary" data-col="res-summary">' + _formatValue(result.summary, "-") + '</td>' +
+                '<td data-col="res-recording">' + recHTML + '</td>' +
+                '<td data-col="res-pullstate">' + pullHTML + '</td>' +
+                '<td data-col="res-pulled">' + _formatValue(result.pulled_at, "-") + '</td>' +
+                '<td data-col="res-actions" style="text-align:right;">' + delHTML + "</td>";
+            return tr;
+        }
+
+        function updateResultRows(results) {
+            if (!Array.isArray(results)) return;
+            var tbody = qs("result-table").querySelector("tbody");
+            results.forEach(function (result) {
+                var box = findResultRowById(result.id);
+                if (!box) {
+                    if (!tbody || !result || !result.id) return;
+                    var newRow = createResultRow(result);
+                    tbody.insertBefore(newRow, tbody.firstChild);
+                    newRow.querySelector(".result-check").addEventListener("change", syncResultSelection);
+                    if (resPrefs) applyResultColumns(resPrefs);
+                    return;
+                }
+                var tr = box.closest("tr");
+                if (!tr) return;
+
+                // Update any fields that can arrive later (summary/duration/recording/etc).
+                if (result.conversation_id !== undefined) {
+                    var convCell = tr.querySelector('[data-col="res-conv"]');
+                    if (convCell) convCell.textContent = _formatValue(result.conversation_id, "-");
+                }
+                if (result.phone_number !== undefined) {
+                    var phoneCell = tr.querySelector('[data-col="res-phone"]');
+                    if (phoneCell) phoneCell.textContent = _formatValue(result.phone_number, "-");
+                }
+                if (result.linked_full_name !== undefined) {
+                    var nameCell = tr.querySelector('[data-col="res-name"]');
+                    if (nameCell) nameCell.textContent = _formatValue(result.linked_full_name, "-");
+                }
+                if (result.linked_email !== undefined) {
+                    var emailCell = tr.querySelector('[data-col="res-email"]');
+                    if (emailCell) emailCell.textContent = _formatValue(result.linked_email, "-");
+                }
+                if (result.linked_campaign !== undefined) {
+                    var campCell = tr.querySelector('[data-col="res-campaign"]');
+                    if (campCell) campCell.textContent = _formatValue(result.linked_campaign, "-");
+                    tr.setAttribute("data-campaign", String(result.linked_campaign || "").toLowerCase());
+                }
+                if (result.linked_source !== undefined) {
+                    var srcCell = tr.querySelector('[data-col="res-source"]');
+                    if (srcCell) srcCell.textContent = _formatValue(result.linked_source, "-");
+                    tr.setAttribute("data-source", String(result.linked_source || "").toLowerCase());
+                }
+                if (result.call_time !== undefined) {
+                    var timeCell = tr.querySelector('[data-col="res-calltime"]');
+                    if (timeCell) timeCell.textContent = _formatValue(result.call_time, "-");
+                }
+                if (result.duration_seconds !== undefined) {
+                    var durCell = tr.querySelector('[data-col="res-duration"]');
+                    if (durCell) durCell.textContent = _formatValue(result.duration_seconds, "-");
+                }
+                if (result.summary !== undefined) {
+                    var sumCell = tr.querySelector('[data-col="res-summary"]');
+                    if (sumCell) {
+                        var v = result.summary;
+                        if (v && typeof v === "object") {
+                            try { v = JSON.stringify(v); } catch (e) { v = String(v); }
+                        }
+                        sumCell.textContent = _formatValue(v, "-");
+                    }
+                }
+                if (result.recording_url !== undefined) {
+                    var recCell = tr.querySelector('[data-col="res-recording"]');
+                    if (recCell) {
+                        recCell.innerHTML = result.recording_url
+                            ? ('<a href="' + result.recording_url + '" target="_blank" rel="noreferrer">Listen</a>')
+                            : "-";
+                    }
+                }
+
+                // Update pulled state + sentiment.
+                if (result.sentiment !== undefined) {
+                    var cell = tr.querySelector('[data-col="res-sentiment"]');
+                    if (cell) {
+                        cell.innerHTML = result.sentiment
+                            ? '<span class="status-badge status-processing"><span class="dot"></span>' + result.sentiment + '</span>'
+                            : "-";
+                    }
+                    tr.setAttribute("data-sentiment", String(result.sentiment || "").toLowerCase());
+                }
+                if (result.pulled_at !== undefined) {
+                    var pullCell = tr.querySelector('[data-col="res-pullstate"]');
+                    if (pullCell) {
+                        pullCell.innerHTML = result.pulled_at
+                            ? '<span class="status-badge status-fetched"><span class="dot"></span>Fetched</span>'
+                            : '<span class="status-badge status-pending"><span class="dot"></span>Not fetched</span>';
+                    }
+                    var pulledCell = tr.querySelector('[data-col="res-pulled"]');
+                    if (pulledCell) pulledCell.textContent = _formatValue(result.pulled_at, "-");
+                    tr.setAttribute("data-fetch-state", result.pulled_at ? "fetched" : "not-fetched");
+                }
+            });
+        }
+
+        function fetchLive() {
+            if (liveRequestInFlight) return;
+            liveRequestInFlight = true;
+            var seq = ++liveSeq;
+            var controller = null;
+            var timeoutId = null;
+
+            // Abort hung requests so the UI doesn't get stuck in "Live · 51s" forever.
+            // If AbortController isn't available, we still release the in-flight lock
+            // after a timeout and ignore any late response using the seq check.
+            if (typeof AbortController !== "undefined") {
+                controller = new AbortController();
+                timeoutId = setTimeout(function () {
+                    try { controller.abort(); } catch (e) { /* ignore */ }
+                }, liveTimeoutMs);
+            } else {
+                timeoutId = setTimeout(function () {
+                    if (liveRequestInFlight && seq === liveSeq) {
+                        // Mark as stale; allow the next poll to proceed.
+                        liveSeq++;
+                        liveRequestInFlight = false;
+                        markLive(false);
+                        updateDispatcher({ running: false, config: {} });
+                    }
+                }, liveTimeoutMs);
+            }
+
+            fetch("/api/pubsub/dashboard/live/", {
+                headers: { "Accept": "application/json" },
+                cache: "no-store",
+                signal: controller ? controller.signal : undefined
+            })
+                .then(function (resp) { if (!resp.ok) throw new Error("live fetch failed"); return resp.json(); })
+                .then(function (payload) {
+                    if (seq !== liveSeq) return;
+                    lastLiveAt = Date.now();
+                    markLive(true);
+                    try {
+                        updateStats(payload);
+                        updateDispatcher(payload.dispatcher);
+                        updateLeadRows(payload.leads || []);
+                        updateResultRows(payload.results || []);
+                        applyLeadFilter();
+                        applyResultFilter();
+                        syncLeadSelection();
+                        syncResultSelection();
+                    } catch (e) {
+                        // Rendering errors shouldn't flip the indicator to Offline if polling is working.
+                        if (window && window.console && typeof window.console.error === "function") {
+                            window.console.error("dashboard live render failed", e);
+                        }
+                    }
+                })
+                .catch(function () {
+                    if (seq !== liveSeq) return;
+                    markLive(false);
+                    updateDispatcher({ running: false, config: {} });
+                })
+                .finally(function () {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    if (seq === liveSeq) liveRequestInFlight = false;
+                });
+        }
+
+        function startPolling() {
+            if (liveTimer) clearInterval(liveTimer);
+            liveTimer = setInterval(fetchLive, liveIntervalMs);
+            fetchLive();
+        }
+
+        function onVisibility() {
+            if (document.hidden) {
+                liveIntervalMs = 30000;
+            } else {
+                liveIntervalMs = 5000;
+                fetchLive();
+            }
+            startPolling();
+        }
+
+        function bindMultiChecklistActions() {
+            document.querySelectorAll(".multi-checklist").forEach(function (group) {
+                group.addEventListener("click", function (e) {
+                    var btn = e.target && e.target.closest ? e.target.closest("button[data-action]") : null;
+                    if (!btn) return;
+                    e.preventDefault();
+                    var action = btn.getAttribute("data-action");
+                    var shouldCheck = action === "select-all";
+                    group.querySelectorAll('input[type="checkbox"]').forEach(function (box) {
+                        box.checked = shouldCheck;
+                    });
+                    group.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+            });
+        }
+
+        // Actions wiring
+        qs("lead-search").addEventListener("input", applyLeadFilter);
+        qs("lead-status-filter").addEventListener("change", applyLeadFilter);
+        qs("lead-campaign-filter").addEventListener("change", applyLeadFilter);
+        qs("lead-source-filter").addEventListener("change", applyLeadFilter);
+
+        qs("result-search").addEventListener("input", applyResultFilter);
+        qs("result-fetch-filter").addEventListener("change", applyResultFilter);
+        qs("result-campaign-filter").addEventListener("change", applyResultFilter);
+        qs("result-source-filter").addEventListener("change", applyResultFilter);
+        qs("result-sentiment-filter").addEventListener("change", applyResultFilter);
+
+        qs("service-selector").addEventListener("change", function () {
+            syncServiceInputs();
+        });
+
+        qs("batch-size-input").addEventListener("input", function () {
+            renderSeats(qs("kpi-seats").textContent, qs("batch-size-input").value || "5");
+        });
+
+        qs("start-calling-btn").addEventListener("click", function () {
+            syncServiceInputs();
+            var raw = qs("batch-size-input").value || "5";
+            var size = parseInt(raw, 10);
+            if (!Number.isFinite(size) || size < 1) size = 5;
+            if (size > 100) size = 100;
+
+            var campaignFilter = (qs("start-campaign-filter").value || "all").trim();
+            var sourceFilter = (qs("start-source-filter").value || "all").trim();
+            qs("start-calling-batch-size").value = String(size);
+            qs("start-calling-campaign-filter").value = campaignFilter;
+            qs("start-calling-source-filter").value = sourceFilter;
+
+            var msg = "Start calling pending leads using service (" + currentServiceKey() + ") with " + size + " seat(s)";
+            if (campaignFilter !== "all") msg += ", campaign=" + campaignFilter;
+            if (sourceFilter !== "all") msg += ", source=" + sourceFilter;
+            msg += "?";
+
+            openConfirm(ConfirmKind.SUBMIT, {
+                title: "Start Auto-Caller",
+                body: msg,
+                onConfirm: function () { qs("start-calling-form").submit(); }
+            });
+        });
+
+        document.querySelectorAll(".lead-check").forEach(function (el) { el.addEventListener("change", syncLeadSelection); });
+        document.querySelectorAll(".result-check").forEach(function (el) { el.addEventListener("change", syncResultSelection); });
+
+        document.querySelectorAll(".row-process-form").forEach(function (form) {
+            form.addEventListener("submit", function () {
+                syncServiceInputs();
+                var override = form.querySelector(".row-service-override");
+                if (override && override.value) {
+                    var hidden = form.querySelector('input[name="service_key"]');
+                    if (hidden) hidden.value = override.value;
+                }
+            });
+        });
+
+        qs("lead-check-all").addEventListener("change", function (e) {
+            setVisibleChecked("#lead-table tbody tr[data-status]", ".lead-check", e.target.checked);
+            syncLeadSelection();
+        });
+
+        qs("result-check-all").addEventListener("change", function (e) {
+            setVisibleChecked("#result-table tbody tr[data-fetch-state]", ".result-check", e.target.checked);
+            syncResultSelection();
+        });
+
+        qs("lead-clear-selection").addEventListener("click", function () {
+            document.querySelectorAll(".lead-check").forEach(function (c) { c.checked = false; });
+            syncLeadSelection();
+        });
+
+        qs("result-clear-selection").addEventListener("click", function () {
+            document.querySelectorAll(".result-check").forEach(function (c) { c.checked = false; });
+            syncResultSelection();
+        });
+
+        qs("lead-process-selected").addEventListener("click", function () {
+            var ids = checkedValues(".lead-check");
+            submitBulk("bulk-lead-process-form", "bulk-lead-process-ids", ids, "Process Selected Leads", "Process {count} selected lead(s)?");
+        });
+
+        qs("lead-delete-selected").addEventListener("click", function () {
+            var ids = checkedValues(".lead-check");
+            submitBulk("bulk-lead-delete-form", "bulk-lead-delete-ids", ids, "Delete Selected Leads", "Delete {count} selected lead(s) from DB? This cannot be undone.");
+        });
+
+        qs("result-delete-selected").addEventListener("click", function () {
+            var ids = checkedValues(".result-check");
+            submitBulk("bulk-result-delete-form", "bulk-result-delete-ids", ids, "Delete Selected Results", "Delete {count} selected result(s) from DB? This cannot be undone.");
+        });
+
+        // Per-row result delete for rows created/updated via live polling.
+        // Uses CSRF-exempt endpoint, so no token needed here.
+        var resultTable = qs("result-table");
+        if (resultTable) {
+            resultTable.addEventListener("click", function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest(".js-result-row-delete") : null;
+                if (!btn) return;
+                var id = btn.getAttribute("data-result-id");
+                if (!id) return;
+                openConfirm(ConfirmKind.SUBMIT, {
+                    title: "Delete Result",
+                    body: "Delete result " + id + " from DB? This cannot be undone.",
+                    onConfirm: function () {
+                        fetch("/api/pubsub/dashboard/result/" + encodeURIComponent(id) + "/delete/", {
+                            method: "POST",
+                            headers: { "Accept": "application/json" },
+                            credentials: "same-origin",
+                            cache: "no-store"
+                        })
+                            .then(function () {
+                                var tr = btn.closest("tr");
+                                if (tr && tr.parentNode) tr.parentNode.removeChild(tr);
+                                syncResultSelection();
+                                // Refresh stats/results ordering if needed.
+                                fetchLive();
+                            })
+                            .catch(function () {
+                                // Leave UI as-is; next poll will reconcile.
+                                markLive(false);
+                            });
+                    }
+                });
+            });
+        }
+
+        // Global search mirrors into both lead/result searches
+        qs("global-search").addEventListener("input", function () {
+            var v = qs("global-search").value || "";
+            qs("lead-search").value = v;
+            qs("result-search").value = v;
+            applyLeadFilter();
+            applyResultFilter();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+                if (tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable)) return;
+                e.preventDefault();
+                qs("global-search").focus();
+            }
+            if (e.key === "Escape" && confirmState.open) {
+                closeConfirm();
+            }
+        });
+
+        // Modal wiring
+        qs("confirm-cancel").addEventListener("click", closeConfirm);
+        qs("confirm-modal").addEventListener("click", function (e) {
+            if (e.target === qs("confirm-modal")) closeConfirm();
+        });
+        qs("confirm-ok").addEventListener("click", function () {
+            var fn = confirmState.onConfirm;
+            closeConfirm();
+            if (fn) fn();
+        });
+
+        // Sidebar
+        qs("sidebar-toggle").addEventListener("click", function () {
+            qs("sidebar").classList.toggle("open");
+        });
+        document.addEventListener("click", function (e) {
+            var sb = qs("sidebar");
+            if (!sb || !sb.classList.contains("open")) return;
+            var btn = qs("sidebar-toggle");
+            if (sb.contains(e.target) || (btn && btn.contains(e.target))) return;
+            sb.classList.remove("open");
+        });
+
+        // Theme toggle
+        qs("theme-toggle").addEventListener("click", function () {
+            var cur = document.body.getAttribute("data-theme") || "dark";
+            setTheme(cur === "dark" ? "light" : "dark");
+        });
+
+        // Column popovers
+        togglePop("lead-columns-btn", "lead-columns-pop");
+        togglePop("result-columns-btn", "result-columns-pop");
+
+        // Confirm forms
+        hookConfirmForms();
+
+        // Init
+        initTheme();
+        initColumnPrefs();
+        bindMultiChecklistActions();
+        syncServiceInputs();
+        applyLeadFilter();
+        applyResultFilter();
+        syncLeadSelection();
+        syncResultSelection();
+        renderSeats({{ stats.active_seats|default:0 }}, qs("batch-size-input").value || "5");
+
+        // Live polling timers
+        setInterval(updateLiveAge, 1000);
+        document.addEventListener("visibilitychange", onVisibility);
+        startPolling();
+    })();
+</script>
+</body>
+</html>

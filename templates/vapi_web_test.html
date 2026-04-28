@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Vapi Web SDK Tester</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .row { display: flex; gap: 12px; margin-bottom: 12px; }
+    label { width: 160px; font-weight: 600; }
+    input, select { flex: 1; padding: 6px 8px; }
+    button { padding: 10px 14px; font-size: 14px; }
+    #transcripts { border: 1px solid #ccc; padding: 12px; height: 220px; overflow-y: auto; margin-top: 12px; }
+    .assistant { color: #0a7; }
+    .user { color: #c30; text-align: right; }
+    .status { margin-top: 8px; font-weight: 600; }
+    .small { font-size: 12px; color: #666; }
+    /* Hide the widget’s default floating button; we control it via our own UI */
+    .vapi-btn { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Vapi Web SDK Tester</h1>
+  <p class="small">Fill the same parameters you send to <code>/call</code>, then start a web session. Live transcripts stream below.</p>
+
+  <div>
+    <div class="row">
+      <label for="company">company</label>
+      <input id="company" placeholder="Company name" />
+    </div>
+    <div class="row">
+      <label for="agent_name">agent_name</label>
+      <input id="agent_name" placeholder="Agent name" />
+    </div>
+    <div class="row">
+      <label for="voice_id">voice_id</label>
+      <input id="voice_id" placeholder="11labs voice id" />
+    </div>
+    <div class="row">
+      <label for="email">email</label>
+      <input id="email" placeholder="user@example.com" />
+    </div>
+    <div class="row">
+      <label for="language">language</label>
+      <input id="language" placeholder="en" value="en" />
+    </div>
+    <div class="row">
+      <label for="agent_personality">agent_personality</label>
+      <input id="agent_personality" placeholder="friendly, concise..." />
+    </div>
+    <div class="row">
+      <label for="gender">gender</label>
+      <input id="gender" placeholder="male/female/..." />
+    </div>
+    <div class="row">
+      <label for="industry">industry</label>
+      <input id="industry" placeholder="BFSI, Real Estate..." />
+    </div>
+    <div class="row">
+      <label for="useCase">useCase</label>
+      <input id="useCase" placeholder="lead_qualification, support..." />
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:16px;">
+    <button id="startBtn">Start Call</button>
+    <button id="stopBtn" disabled>Stop Call</button>
+    <span id="status" class="status">Idle</span>
+  </div>
+
+  <div id="transcripts"></div>
+
+  <!-- Load the vendored widget build directly from static files -->
+  <script src="/static/vapi_widget.js"></script>
+  <script>
+    let vapi = null;
+    let connected = false;
+    let assistantIdFromServer = null;
+
+    function setStatus(text) {
+      document.getElementById('status').textContent = text;
+    }
+
+    function addTranscript(role, text) {
+      const wrap = document.getElementById('transcripts');
+      const p = document.createElement('p');
+      p.className = role === 'user' ? 'user' : 'assistant';
+      p.textContent = role + ': ' + text;
+      wrap.appendChild(p);
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function getCSRFToken() {
+      const name = 'csrftoken';
+      const cookies = document.cookie ? document.cookie.split(';') : [];
+      for (const c of cookies) {
+        const cookie = c.trim();
+        if (cookie.startsWith(name + '=')) {
+          return decodeURIComponent(cookie.substring(name.length + 1));
+        }
+      }
+      return '';
+    }
+
+    async function buildSessionPayload() {
+      const body = new FormData();
+      ['company','agent_name','voice_id','email','language','agent_personality','gender','industry','useCase']
+        .forEach(id => body.append(id, document.getElementById(id).value || ''));
+      const res = await fetch('/api/vapi/web-session/', {
+        method: 'POST',
+        body,
+        headers: { 'X-CSRFToken': getCSRFToken() }
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Session build failed (${res.status}): ${text}`);
+      }
+      return res.json();
+    }
+
+    async function startCall() {
+      try {
+        setStatus('Building session...');
+        const cfg = await buildSessionPayload();
+        assistantIdFromServer = cfg.assistantId;
+        if (!window.vapiSDK || !window.vapiSDK.run) {
+          throw new Error("Vapi SDK not loaded");
+        }
+        // Initialize once and reuse
+        if (!vapi) {
+          vapi = window.vapiSDK.run({
+            apiKey: cfg.publicApiKey,
+            assistant: cfg.assistantId,
+            assistantOverrides: cfg.assistantOverrides,
+            config: { position: "bottom", offset: "-9999px" }, // hide default button
+          });
+        }
+
+        vapi.on('call-start', () => {
+          connected = true;
+          setStatus('Connected');
+          document.getElementById('startBtn').disabled = true;
+          document.getElementById('stopBtn').disabled = false;
+        });
+
+        vapi.on('call-end', () => {
+          connected = false;
+          setStatus('Ended');
+          document.getElementById('startBtn').disabled = false;
+          document.getElementById('stopBtn').disabled = true;
+        });
+
+        vapi.on('speech-start', () => setStatus('Assistant speaking...'));
+        vapi.on('speech-end', () => setStatus(connected ? 'Listening...' : 'Idle'));
+        vapi.on('message', (m) => {
+          if (m.type === 'transcript') {
+            addTranscript(m.role || 'assistant', m.transcript || '');
+          }
+        });
+        vapi.on('error', (e) => console.error('Vapi error', e));
+
+        await vapi.start(cfg.assistantId, cfg.assistantOverrides);
+        setStatus('Connecting...');
+      } catch (err) {
+        console.error(err);
+        setStatus('Error: ' + err.message);
+      }
+    }
+
+    function stopCall() {
+      if (vapi) vapi.stop();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startCall);
+    document.getElementById('stopBtn').addEventListener('click', stopCall);
+  </script>
+</body>
+</html>

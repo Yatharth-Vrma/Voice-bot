@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Sending Console</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+        :root {
+            --bg-primary: hsl(220, 15%, 7%);
+            --bg-elevated: hsl(220, 15%, 12%);
+            --bg-hover: hsl(220, 15%, 16%);
+            --border-subtle: hsl(220, 15%, 20%);
+            --border-focus: hsl(210, 100%, 58%);
+            --primary: hsl(210, 100%, 58%);
+            --success: hsl(142, 71%, 45%);
+            --danger: hsl(0, 72%, 51%);
+            --text-primary: hsl(0, 0%, 98%);
+            --text-secondary: hsl(0, 0%, 70%);
+            --text-muted: hsl(0, 0%, 50%);
+            --font-sans: "Sora", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 18px 38px hsla(220, 25%, 5%, 0.45);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: hsl(0, 0%, 98%);
+            --bg-elevated: hsl(0, 0%, 100%);
+            --bg-hover: hsl(210, 40%, 96%);
+            --border-subtle: hsl(220, 20%, 88%);
+            --text-primary: hsl(220, 15%, 15%);
+            --text-secondary: hsl(220, 10%, 45%);
+            --text-muted: hsl(220, 10%, 55%);
+            --shadow: 0 18px 38px hsla(220, 25%, 40%, 0.18);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            background:
+                radial-gradient(900px circle at 6% 8%, hsla(210, 100%, 58%, 0.14), transparent 50%),
+                radial-gradient(900px circle at 90% 18%, hsla(142, 71%, 45%, 0.12), transparent 55%),
+                var(--bg-primary);
+            min-height: 100vh;
+        }
+
+        .shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 22px 36px;
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            background: hsla(220, 15%, 12%, 0.7);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+        }
+
+        [data-theme="light"] .top { background: hsla(0, 0%, 100%, 0.85); }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2.5vw, 2rem);
+            letter-spacing: -0.02em;
+        }
+
+        .sub {
+            margin: 6px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .btn {
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            padding: 0 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 22px hsla(220, 25%, 5%, 0.25); }
+        .btn-primary { background: var(--success); border-color: var(--success); color: white; }
+        .btn-primary:hover { background: hsl(142, 71%, 40%); }
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .panel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+            font-weight: 900;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin: 10px 0 6px;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px hsla(210, 100%, 58%, 0.18);
+        }
+
+        textarea { min-height: 260px; resize: vertical; }
+
+        .actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        pre {
+            margin: 0;
+            min-height: 220px;
+            max-height: 480px;
+            overflow: auto;
+            background: #0b1220;
+            color: #dbeafe;
+            border-radius: 12px;
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            border: 1px solid #131c2e;
+        }
+
+        .hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 980px) {
+            .grid { grid-template-columns: 1fr; }
+            .shell { padding: 18px 14px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="shell">
+        <div class="top">
+            <div>
+                <h1>API Sending Console</h1>
+                <p class="sub">Send push payloads and verify pull output with the exact contract your clients use.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn" type="button" id="theme-toggle">Toggle Theme</button>
+                <a class="btn" href="/api/pubsub/dashboard/">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="grid">
+            <section class="panel">
+                <h2>Push Lead API</h2>
+                <label for="apiKeyPush">X-API-KEY</label>
+                <input id="apiKeyPush" value="{{ default_api_key }}">
+
+                <label for="pushPayload">Payload (single object or array)</label>
+                <textarea id="pushPayload">[
+  {
+    "Member Name": "John Sharma",
+    "Primary Country Code": "+91",
+    "Primary Contact": "9876543210",
+    "Actual Email": "john@example.com",
+    "Campaign": "YOUR_CAMPAIGN_NAME",
+    "Lead Source": "Meta"
+  },
+  {
+    "Member Name": "Priya Singh",
+    "Primary Country Code": "+91",
+    "Primary Contact": "9123456789",
+    "Actual Email": "priya@example.com",
+    "Campaign": "YOUR_CAMPAIGN_NAME",
+    "Lead Source": "Meta"
+  }
+]</textarea>
+                <div class="actions">
+                    <button class="btn btn-primary" id="sendPush">Send POST /api/v1/lead/push</button>
+                    <button class="btn btn-danger" id="clearPush">Clear Response</button>
+                </div>
+                <p class="hint">Supports both documented keys and snake_case keys. Leads are queued only — no calls start until the dashboard auto-caller runs.</p>
+            </section>
+
+            <section class="panel">
+                <h2>Pull Result API</h2>
+                <label for="apiKeyPull">X-API-KEY</label>
+                <input id="apiKeyPull" value="{{ default_api_key }}">
+
+                <label for="pullLimit">Limit (default 50)</label>
+                <input id="pullLimit" value="50">
+                <div class="actions">
+                    <button class="btn btn-primary" id="sendPull">Send GET /api/v1/lead/pull</button>
+                    <button class="btn btn-danger" id="clearPull">Clear Response</button>
+                </div>
+                <p class="hint">Pull is idempotent: pulled records are marked and will not show again.</p>
+            </section>
+
+            <section class="panel">
+                <h2>Push Response</h2>
+                <pre id="pushOut">// Push API response will appear here.</pre>
+            </section>
+
+            <section class="panel">
+                <h2>Pull Response</h2>
+                <pre id="pullOut">// Pull API response will appear here.</pre>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        function pretty(obj) {
+            try { return JSON.stringify(obj, null, 2); } catch (e) { return String(obj); }
+        }
+
+        async function callPush() {
+            const key = document.getElementById('apiKeyPush').value.trim();
+            const raw = document.getElementById('pushPayload').value;
+            const out = document.getElementById('pushOut');
+            let payload;
+            try {
+                payload = JSON.parse(raw);
+            } catch (err) {
+                out.textContent = 'Invalid JSON payload: ' + err.message;
+                return;
+            }
+            out.textContent = 'Sending...';
+            try {
+                const resp = await fetch('/api/v1/lead/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-API-KEY': key },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                out.textContent = `[HTTP ${resp.status}]\n` + pretty(data);
+            } catch (err) {
+                out.textContent = 'Request failed: ' + err.message;
+            }
+        }
+
+        async function callPull() {
+            const key = document.getElementById('apiKeyPull').value.trim();
+            const limit = (document.getElementById('pullLimit').value || '50').trim();
+            const out = document.getElementById('pullOut');
+            out.textContent = 'Sending...';
+            try {
+                const resp = await fetch('/api/v1/lead/pull?limit=' + encodeURIComponent(limit), {
+                    method: 'GET',
+                    headers: { 'X-API-KEY': key }
+                });
+                const data = await resp.json();
+                out.textContent = `[HTTP ${resp.status}]\n` + pretty(data);
+            } catch (err) {
+                out.textContent = 'Request failed: ' + err.message;
+            }
+        }
+
+        function initTheme() {
+            const stored = localStorage.getItem('pubsub_theme');
+            if (stored === 'light' || stored === 'dark') {
+                document.body.setAttribute('data-theme', stored);
+            }
+        }
+
+        document.getElementById('sendPush').addEventListener('click', callPush);
+        document.getElementById('sendPull').addEventListener('click', callPull);
+        document.getElementById('clearPush').addEventListener('click', function () {
+            document.getElementById('pushOut').textContent = '// Push API response will appear here.';
+        });
+        document.getElementById('clearPull').addEventListener('click', function () {
+            document.getElementById('pullOut').textContent = '// Pull API response will appear here.';
+        });
+        document.getElementById('theme-toggle').addEventListener('click', function () {
+            const cur = document.body.getAttribute('data-theme') || 'dark';
+            const next = cur === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', next);
+            localStorage.setItem('pubsub_theme', next);
+        });
+        initTheme();
+    </script>
+</body>
+</html>
+
