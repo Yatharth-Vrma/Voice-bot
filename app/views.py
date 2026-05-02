@@ -2181,7 +2181,7 @@ def vapi_postcall_webhook(request):
             PROCESSED_CALLS.mark_once(call_id)
             return JsonResponse({"status": "ignored", "detail": "invalid call_id"}, status=200)
 
-        vapi_status = call_data.get("status")
+        vapi_status = call_data.get("status") if call_data else None
         if vapi_status in ("queued", "ringing", "in-progress"):
             print(f"[vapi_postcall_webhook] Call {call_id} is legitimately still {vapi_status} in Vapi. Deferring fallback.")
             return JsonResponse({"status": "ignored", "detail": f"call {vapi_status}"}, status=200)
